@@ -1,0 +1,104 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}NEXUS-QC // AI Industrial Defect Detection{% endblock %}</title>
+  
+  <!-- Core Design System CSS -->
+  <link rel="stylesheet" href="{% static 'css/futuristic.css' %}">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <!-- Dynamic Cyber Background -->
+  <div class="cyber-bg-wrapper">
+    <div class="cyber-scanline"></div>
+    <div class="cyber-grid-overlay"></div>
+  </div>
+
+  <!-- Top Futuristic Navbar -->
+  <header class="cyber-navbar">
+    <div class="nav-container">
+      <!-- Brand Logo -->
+      <a href="/" class="cyber-brand">
+        <div class="brand-icon-wrap">
+          <i class="fa-solid fa-microchip"></i>
+        </div>
+        <div class="brand-text-block">
+          <span class="brand-title">NEXUS-QC</span>
+          <span class="brand-subtitle">AI DEFECT DETECTOR</span>
+        </div>
+      </a>
+
+      <!-- Navigation Links -->
+      <ul class="nav-links">
+        <li><a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}"><i class="fa-solid fa-home"></i> Home</a></li>
+        <li><a href="/login/" class="nav-link {% if request.path == '/login/' %}active{% endif %}"><i class="fa-solid fa-arrow-right-to-bracket"></i> Login</a></li>
+        <li><a href="/register/" class="nav-link {% if request.path == '/register/' %}active{% endif %}"><i class="fa-solid fa-building"></i> Register Org</a></li>
+      </ul>
+
+      <!-- Live Telemetry Status & Actions -->
+      <div class="nav-actions">
+        <div class="nav-status-badge">
+          <span class="pulse-dot"></span>
+          <span>AI CORE: ACTIVE</span>
+        </div>
+        {% if user.is_authenticated %}
+          {% if user.usertype == 'Admin' or user.is_superuser %}
+            <a href="/admin-home/" class="cyber-btn cyber-btn-purple"><i class="fa-solid fa-shield-halved"></i> Admin Console</a>
+          {% else %}
+            <a href="/org-home/" class="cyber-btn cyber-btn-cyan"><i class="fa-solid fa-industry"></i> Org Portal</a>
+          {% endif %}
+          <a href="/logout/" class="cyber-btn cyber-btn-outline"><i class="fa-solid fa-power-off"></i></a>
+        {% else %}
+          <a href="/login/" class="cyber-btn cyber-btn-cyan"><i class="fa-solid fa-terminal"></i> Terminal Access</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View Container -->
+  <main class="page-wrapper">
+    <!-- Django Flash Messages HUD -->
+    {% if messages %}
+      <div class="messages-container">
+        {% for message in messages %}
+          <div class="cyber-alert cyber-alert-{{ message.tags|default:'info' }}">
+            {% if message.tags == 'success' %}
+              <i class="fa-solid fa-circle-check"></i>
+            {% elif message.tags == 'error' %}
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            {% else %}
+              <i class="fa-solid fa-circle-info"></i>
+            {% endif %}
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Futuristic Footer -->
+  <footer class="cyber-footer">
+    <div class="footer-container">
+      <div class="footer-telemetry">
+        <span class="telemetry-item"><i class="fa-solid fa-satellite-dish text-cyan"></i> SYSTEM: ONLINE</span>
+        <span class="telemetry-item"><i class="fa-solid fa-bolt text-cyan"></i> MODEL: DEFECT-NET-V4.2</span>
+        <span class="telemetry-item"><i class="fa-solid fa-clock text-cyan"></i> LATENCY: &lt; 12ms</span>
+      </div>
+      <div style="font-family: var(--font-data); font-size: 0.85rem; color: var(--text-muted);">
+        &copy; 2026 NEXUS INDUSTRIAL QC PLATFORM // AUTOMATED COMPUTER VISION PROTOCOL
+      </div>
+    </div>
+  </footer>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
