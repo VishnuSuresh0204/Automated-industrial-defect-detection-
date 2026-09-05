@@ -1,0 +1,173 @@
+{% extends 'base_public.html' %}
+{% load static %}
+
+{% block title %}ONBOARD ENTITY // NEXUS-QC Organization Registration{% endblock %}
+
+{% block content %}
+<div style="max-width: 860px; margin: 1.5rem auto;">
+  <div class="cyber-card" style="box-shadow: 0 0 35px rgba(0, 243, 255, 0.18);">
+    
+    <!-- Card Header -->
+    <div class="card-header-hud">
+      <div class="card-title-hud">
+        <i class="fa-solid fa-building-shield"></i> DEPLOY INDUSTRIAL ENTITY NODE
+      </div>
+      <span class="card-tag">ORG ONBOARDING</span>
+    </div>
+
+    <p style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 2rem;">
+      Register your manufacturing facility to connect automated high-resolution vision nodes, calibrate defect tolerances, and run real-time inference telemetry.
+    </p>
+
+    <!-- Registration Form -->
+    <form method="POST" action="/register/">
+      {% csrf_token %}
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 1.5rem;">
+        
+        <!-- Account Credentials Block -->
+        <div>
+          <h4 style="font-family: var(--font-hud); font-size: 0.95rem; color: var(--cyan-primary); margin-bottom: 1rem; letter-spacing: 0.08em; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-id-badge"></i> NODE ACCESS CREDENTIALS
+          </h4>
+
+          <!-- Username -->
+          <div class="form-group">
+            <label class="form-label" for="username">Operator / Account Username</label>
+            <div class="input-container">
+              <span class="input-icon"><i class="fa-solid fa-user"></i></span>
+              <input 
+                type="text" 
+                name="username" 
+                id="username" 
+                class="cyber-input" 
+                placeholder="e.g. tesla_fremont_qc" 
+                required 
+                autocomplete="username"
+              >
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div class="form-group">
+            <label class="form-label" for="password">Node Master Password</label>
+            <div class="input-container">
+              <span class="input-icon"><i class="fa-solid fa-lock"></i></span>
+              <input 
+                type="password" 
+                name="password" 
+                id="password" 
+                class="cyber-input" 
+                placeholder="Create high-entropy password" 
+                required 
+                autocomplete="new-password"
+              >
+            </div>
+          </div>
+
+          <!-- Organization Name -->
+          <div class="form-group">
+            <label class="form-label" for="organization_name">Organization / Plant Name</label>
+            <div class="input-container">
+              <span class="input-icon"><i class="fa-solid fa-building"></i></span>
+              <input 
+                type="text" 
+                name="organization_name" 
+                id="organization_name" 
+                class="cyber-input" 
+                placeholder="e.g. Apex Precision Robotics Ltd" 
+                required
+              >
+            </div>
+          </div>
+
+          <!-- Industry Type -->
+          <div class="form-group">
+            <label class="form-label" for="industry_type">Industrial Manufacturing Domain</label>
+            <div class="input-container">
+              <span class="input-icon"><i class="fa-solid fa-industry"></i></span>
+              <select name="industry_type" id="industry_type" class="cyber-select" required>
+                <option value="" disabled selected>Select Manufacturing Sector</option>
+                <option value="Automotive & EV Powertrain">Automotive & EV Powertrain</option>
+                <option value="Aerospace & Defense Precision">Aerospace & Defense Precision</option>
+                <option value="Semiconductor & PCB Fab">Semiconductor & PCB Fab</option>
+                <option value="Heavy Machinery & Metallurgy">Heavy Machinery & Metallurgy</option>
+                <option value="Consumer Electronics Assembly">Consumer Electronics Assembly</option>
+                <option value="Pharmaceutical Packaging QC">Pharmaceutical Packaging QC</option>
+                <option value="Polymer & Injection Molding">Polymer & Injection Molding</option>
+                <option value="Other Advanced Manufacturing">Other Advanced Manufacturing</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact & Facility Block -->
+        <div>
+          <h4 style="font-family: var(--font-hud); font-size: 0.95rem; color: #a855f7; margin-bottom: 1rem; letter-spacing: 0.08em; display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-location-crosshairs"></i> FACILITY & CONTACT DATA
+          </h4>
+
+          <!-- Email -->
+          <div class="form-group">
+            <label class="form-label" for="email">Official Telemetry Email</label>
+            <div class="input-container">
+              <span class="input-icon"><i class="fa-solid fa-envelope"></i></span>
+              <input 
+                type="email" 
+                name="email" 
+                id="email" 
+                class="cyber-input" 
+                placeholder="qc-alerts@organization.com" 
+                required
+              >
+            </div>
+          </div>
+
+          <!-- Phone -->
+          <div class="form-group">
+            <label class="form-label" for="phone">Direct Operations Hotline / Phone</label>
+            <div class="input-container">
+              <span class="input-icon"><i class="fa-solid fa-phone"></i></span>
+              <input 
+                type="tel" 
+                name="phone" 
+                id="phone" 
+                class="cyber-input" 
+                placeholder="+1 (555) 019-2834" 
+                required
+              >
+            </div>
+          </div>
+
+          <!-- Address -->
+          <div class="form-group">
+            <label class="form-label" for="address">Plant Facility Location & Address</label>
+            <div class="input-container">
+              <textarea 
+                name="address" 
+                id="address" 
+                rows="4" 
+                class="cyber-textarea no-icon" 
+                placeholder="Plant #4, Sector 7 Industrial Corridor, Tech City, State..." 
+                required
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Submit Section -->
+      <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+        <a href="/login/" class="cyber-btn cyber-btn-outline">
+          <i class="fa-solid fa-arrow-left"></i> Existing Account? Login
+        </a>
+        <button type="submit" class="cyber-btn cyber-btn-cyan" style="padding: 0.85rem 2rem;">
+          <i class="fa-solid fa-rocket"></i> Provision Organization Node
+        </button>
+      </div>
+    </form>
+
+  </div>
+</div>
+{% endblock %}
