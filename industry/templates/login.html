@@ -1,0 +1,83 @@
+{% extends 'base_public.html' %}
+{% load static %}
+
+{% block title %}TERMINAL ACCESS // NEXUS-QC Cyber Authentication{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: 2rem auto;">
+  <div class="cyber-card" style="box-shadow: 0 0 35px rgba(0, 243, 255, 0.18);">
+    
+    <!-- HUD Card Header -->
+    <div class="card-header-hud">
+      <div class="card-title-hud">
+        <i class="fa-solid fa-terminal"></i> SYSTEM AUTHENTICATION
+      </div>
+      <span class="card-tag">SECURE GATEWAY</span>
+    </div>
+
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem; line-height: 1.5;">
+      Verify credentials to initialize high-speed computer vision telemetry and defect telemetry nodes.
+    </p>
+
+    <!-- Login Form -->
+    <form method="POST" action="/login/">
+      {% csrf_token %}
+
+      <!-- Username / Handle -->
+      <div class="form-group">
+        <label class="form-label" for="username">
+          <i class="fa-solid fa-user-astronaut text-cyan"></i> Operator Handle / Username
+        </label>
+        <div class="input-container">
+          <span class="input-icon"><i class="fa-solid fa-fingerprint"></i></span>
+          <input 
+            type="text" 
+            name="username" 
+            id="username" 
+            class="cyber-input" 
+            placeholder="e.g. admin or org_client_01" 
+            required 
+            autocomplete="username"
+            autofocus
+          >
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group" style="margin-bottom: 2rem;">
+        <label class="form-label" for="password">
+          <i class="fa-solid fa-key text-cyan"></i> Security Passcode
+        </label>
+        <div class="input-container">
+          <span class="input-icon"><i class="fa-solid fa-lock"></i></span>
+          <input 
+            type="password" 
+            name="password" 
+            id="password" 
+            class="cyber-input" 
+            placeholder="••••••••••••" 
+            required 
+            autocomplete="current-password"
+          >
+        </div>
+      </div>
+
+      <!-- Submit Action -->
+      <button type="submit" class="cyber-btn cyber-btn-cyan" style="width: 100%; padding: 0.85rem; font-size: 0.88rem;">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i> Authenticate & Connect
+      </button>
+    </form>
+
+    <!-- Quick Info / Registration Switcher -->
+    <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+      <span style="color: var(--text-muted); font-size: 0.85rem;">
+        New manufacturing entity?
+      </span>
+      <a href="/register/" class="cyber-btn cyber-btn-outline" style="padding: 0.45rem 0.85rem; font-size: 0.75rem;">
+        <i class="fa-solid fa-building-circle-arrow-right"></i> Register Organization
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
