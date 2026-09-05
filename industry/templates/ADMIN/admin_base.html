@@ -1,0 +1,112 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ADMIN COMMAND // NEXUS-QC Matrix{% endblock %}</title>
+  
+  <link rel="stylesheet" href="{% static 'css/futuristic.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <style>
+    :root {
+      --admin-accent: #a855f7;
+      --admin-glow: rgba(168, 85, 247, 0.4);
+    }
+    .admin-navbar {
+      border-bottom: 1px solid rgba(168, 85, 247, 0.4);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7), 0 1px 15px var(--admin-glow);
+    }
+    .admin-badge {
+      background: rgba(168, 85, 247, 0.15);
+      border: 1px solid var(--purple-neon);
+      color: #e9d5ff;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-hud);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <!-- Dynamic Cyber Background -->
+  <div class="cyber-bg-wrapper">
+    <div class="cyber-scanline"></div>
+    <div class="cyber-grid-overlay"></div>
+  </div>
+
+  <!-- Top Admin Navbar -->
+  <header class="cyber-navbar admin-navbar">
+    <div class="nav-container">
+      <!-- Admin Brand -->
+      <a href="/admin-home/" class="cyber-brand">
+        <div class="brand-icon-wrap" style="border-color: var(--purple-neon); box-shadow: 0 0 12px var(--purple-glow);">
+          <i class="fa-solid fa-shield-halved" style="color: var(--purple-neon); filter: drop-shadow(0 0 4px var(--purple-neon));"></i>
+        </div>
+        <div class="brand-text-block">
+          <span class="brand-title" style="background: linear-gradient(90deg, #ffffff, #c084fc, #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">ADMIN MATRIX</span>
+          <span class="brand-subtitle" style="color: #c084fc;">ROOT ACCESS // DEFECT AI</span>
+        </div>
+      </a>
+
+      <!-- Admin Navigation -->
+      <ul class="nav-links">
+        <li><a href="/admin-home/" class="nav-link {% if request.path == '/admin-home/' %}active{% endif %}"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+        <li><a href="/admin/" target="_blank" class="nav-link"><i class="fa-solid fa-sliders"></i> Django Admin</a></li>
+        <li><a href="/" class="nav-link"><i class="fa-solid fa-globe"></i> Public Portal</a></li>
+      </ul>
+
+      <!-- Admin Actions & Profile -->
+      <div class="nav-actions">
+        <div class="nav-status-badge" style="border-color: rgba(168, 85, 247, 0.3);">
+          <span class="pulse-dot admin"></span>
+          <span style="color: #e9d5ff;">SECURITY: ELEVATED</span>
+        </div>
+        <span class="admin-badge"><i class="fa-solid fa-user-gear"></i> {{ user.username|default:"ADMIN" }}</span>
+        <a href="/logout/" class="cyber-btn cyber-btn-danger"><i class="fa-solid fa-power-off"></i> Disconnect</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View -->
+  <main class="page-wrapper">
+    {% if messages %}
+      <div class="messages-container">
+        {% for message in messages %}
+          <div class="cyber-alert cyber-alert-{{ message.tags|default:'info' }}">
+            {% if message.tags == 'success' %}
+              <i class="fa-solid fa-circle-check"></i>
+            {% elif message.tags == 'error' %}
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            {% else %}
+              <i class="fa-solid fa-circle-info"></i>
+            {% endif %}
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Admin Footer -->
+  <footer class="cyber-footer">
+    <div class="footer-container">
+      <div class="footer-telemetry">
+        <span class="telemetry-item" style="color: #c084fc;"><i class="fa-solid fa-shield-virus"></i> FIREWALL: ENFORCED</span>
+        <span class="telemetry-item"><i class="fa-solid fa-server text-cyan"></i> CLUSTER: NODE-01 [AP-SOUTH]</span>
+        <span class="telemetry-item"><i class="fa-solid fa-microchip text-cyan"></i> GPU COMPUTE: 98.4% EFFICIENCY</span>
+      </div>
+      <div style="font-family: var(--font-data); font-size: 0.85rem; color: var(--text-muted);">
+        NEXUS COMMAND OS // CLASSIFIED QUALITY ASSURANCE MATRIX
+      </div>
+    </div>
+  </footer>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
