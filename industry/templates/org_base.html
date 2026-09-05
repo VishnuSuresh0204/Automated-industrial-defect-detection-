@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ORGANIZATION HUB // NEXUS Industrial Defect AI{% endblock %}</title>
+  
+  <link rel="stylesheet" href="{% static 'css/futuristic.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <!-- Dynamic Cyber Background -->
+  <div class="cyber-bg-wrapper">
+    <div class="cyber-scanline"></div>
+    <div class="cyber-grid-overlay"></div>
+  </div>
+
+  <!-- Top Organization Navbar -->
+  <header class="cyber-navbar">
+    <div class="nav-container">
+      <!-- Org Brand -->
+      <a href="/org-home/" class="cyber-brand">
+        <div class="brand-icon-wrap">
+          <i class="fa-solid fa-industry"></i>
+        </div>
+        <div class="brand-text-block">
+          <span class="brand-title">QC TERMINAL</span>
+          <span class="brand-subtitle">INDUSTRIAL INSPECTION SUITE</span>
+        </div>
+      </a>
+
+      <!-- Org Navigation -->
+      <ul class="nav-links">
+        <li><a href="/org-home/" class="nav-link {% if request.path == '/org-home/' %}active{% endif %}"><i class="fa-solid fa-camera-viewfinder"></i> Inspection Bay</a></li>
+        <li><a href="/" class="nav-link"><i class="fa-solid fa-globe"></i> Public Portal</a></li>
+      </ul>
+
+      <!-- Org Profile & Telemetry -->
+      <div class="nav-actions">
+        <div class="nav-status-badge">
+          <span class="pulse-dot"></span>
+          <span>VISION SENSORS: LIVE</span>
+        </div>
+        <span class="badge-hud badge-cyan">
+          <i class="fa-solid fa-building-circle-check"></i> {{ user.username|default:"ORG CLIENT" }}
+        </span>
+        <a href="/logout/" class="cyber-btn cyber-btn-outline"><i class="fa-solid fa-power-off"></i> Logout</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View -->
+  <main class="page-wrapper">
+    {% if messages %}
+      <div class="messages-container">
+        {% for message in messages %}
+          <div class="cyber-alert cyber-alert-{{ message.tags|default:'info' }}">
+            {% if message.tags == 'success' %}
+              <i class="fa-solid fa-circle-check"></i>
+            {% elif message.tags == 'error' %}
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            {% else %}
+              <i class="fa-solid fa-circle-info"></i>
+            {% endif %}
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Org Footer -->
+  <footer class="cyber-footer">
+    <div class="footer-container">
+      <div class="footer-telemetry">
+        <span class="telemetry-item"><i class="fa-solid fa-barcode text-cyan"></i> BATCH TELEMETRY: SYNCED</span>
+        <span class="telemetry-item"><i class="fa-solid fa-shield-check text-cyan"></i> DEFECT TOLERANCE: 0.005mm</span>
+        <span class="telemetry-item"><i class="fa-solid fa-clock text-cyan"></i> SCAN LATENCY: 8.4ms</span>
+      </div>
+      <div style="font-family: var(--font-data); font-size: 0.85rem; color: var(--text-muted);">
+        NEXUS-QC ENTERPRISE // REAL-TIME AUTOMATED DEFECT CLASSIFICATION
+      </div>
+    </div>
+  </footer>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
