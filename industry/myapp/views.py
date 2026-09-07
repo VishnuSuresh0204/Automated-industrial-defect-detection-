@@ -11,7 +11,7 @@ def admin_home(request):
     return render(request, 'ADMIN/admin_home.html')
 
 def org_home(request):
-    return render(request, 'org_home.html')
+    return render(request, 'ORGANIZATION/org_home.html')
 
 
 def register(request):
