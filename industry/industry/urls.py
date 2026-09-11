@@ -1,29 +1,31 @@
-"""
-URL configuration for industry project.
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/5.2/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
 from django.contrib import admin
 from django.urls import path
 from myapp import views
 
 urlpatterns = [
+
+    # Basic / Authentication
     path('admin/', admin.site.urls),
     path('', views.home),
-    path('admin-home/', views.admin_home),
-    path('org-home/', views.org_home),
     path('register/', views.register),
     path('login/', views.login_view),
     path('logout/', views.logout_view),
+
+    # Organization
+    path('org-home/', views.org_home),
+    path('profile/', views.profile),
+
+    # Inspection - Organization
+    path('upload-image/', views.upload_image),
+    path('inspection-history/', views.inspection_history),
+    path('result-detail/<int:result_id>/', views.result_detail),
+
+    # Admin
+    path('admin-home/', views.admin_home),
+    path('review-inspection/', views.review_inspection),
+    path('set-quality-threshold/', views.set_quality_threshold),
+    path('admin-organizations/', views.admin_organizations),
+    path('admin-inspections/', views.admin_inspections),
+    path('admin-reports/', views.admin_reports),
+    path('admin-delete-org/<int:org_id>/', views.admin_delete_org),
 ]
