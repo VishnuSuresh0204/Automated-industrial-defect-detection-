@@ -1,0 +1,72 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}NEXUS-QC // Organization Portal{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/futuristic.css' %}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    .org-navbar { border-bottom: 1px solid rgba(0,243,255,0.35); box-shadow: 0 4px 20px rgba(0,0,0,0.7), 0 1px 15px rgba(0,243,255,0.4); }
+    .org-user-badge { background: rgba(0,243,255,0.1); border: 1px solid rgba(0,243,255,0.35); color: #a3f3ff; padding: 0.25rem 0.65rem; border-radius: 4px; font-family: var(--font-hud); font-size: 0.72rem; letter-spacing: 0.1em; display: flex; align-items: center; gap: 0.4rem; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div class="cyber-bg-wrapper">
+    <div class="cyber-scanline"></div>
+    <div class="cyber-grid-overlay"></div>
+  </div>
+  <header class="cyber-navbar org-navbar">
+    <div class="nav-container">
+      <a href="/org-home/" class="cyber-brand">
+        <div class="brand-icon-wrap" style="border-color:var(--cyan-primary);box-shadow:0 0 12px var(--cyan-glow);">
+          <i class="fa-solid fa-industry" style="color:var(--cyan-primary);filter:drop-shadow(0 0 4px var(--cyan-primary));"></i>
+        </div>
+        <div class="brand-text-block">
+          <span class="brand-title" style="background:linear-gradient(90deg,#fff,#00f3ff,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">NEXUS-QC</span>
+          <span class="brand-subtitle" style="color:#7dd3fc;">ORG PORTAL // DEFECT AI</span>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/org-home/" class="nav-link {% if request.path == '/org-home/' %}active{% endif %}"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+        <li><a href="/upload-image/" class="nav-link {% if request.path == '/upload-image/' %}active{% endif %}"><i class="fa-solid fa-upload"></i> Submit Image</a></li>
+        <li><a href="/inspection-history/" class="nav-link {% if request.path == '/inspection-history/' %}active{% endif %}"><i class="fa-solid fa-list-check"></i> History</a></li>
+        <li><a href="/profile/" class="nav-link {% if request.path == '/profile/' %}active{% endif %}"><i class="fa-solid fa-building-circle-check"></i> Profile</a></li>
+      </ul>
+      <div class="nav-actions">
+        <div class="nav-status-badge"><span class="pulse-dot"></span><span>STREAM: LIVE</span></div>
+        <span class="org-user-badge"><i class="fa-solid fa-circle-user"></i> {{ user.username|default:"ORG USER"|upper }}</span>
+        <a href="/logout/" class="cyber-btn cyber-btn-danger" style="padding:0.45rem 0.9rem;font-size:0.75rem;"><i class="fa-solid fa-power-off"></i> Logout</a>
+      </div>
+    </div>
+  </header>
+  <main class="page-wrapper">
+    {% if messages %}
+      <div class="messages-container">
+        {% for message in messages %}
+          <div class="cyber-alert cyber-alert-{{ message.tags|default:'info' }}">
+            {% if message.tags == 'success' %}<i class="fa-solid fa-circle-check"></i>
+            {% elif message.tags == 'error' %}<i class="fa-solid fa-triangle-exclamation"></i>
+            {% else %}<i class="fa-solid fa-circle-info"></i>{% endif %}
+            <span>{{ message }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="cyber-footer">
+    <div class="footer-container">
+      <div class="footer-telemetry">
+        <span class="telemetry-item"><i class="fa-solid fa-satellite-dish text-cyan"></i> AI ENGINE: ACTIVE</span>
+        <span class="telemetry-item"><i class="fa-solid fa-building text-cyan"></i> ORG: {{ org.organization_name|default:"N/A"|upper }}</span>
+        <span class="telemetry-item"><i class="fa-solid fa-clock text-cyan"></i> LATENCY: &lt; 10ms</span>
+      </div>
+      <div style="font-family:var(--font-data);font-size:0.85rem;color:var(--text-muted);">NEXUS-QC ORGANIZATION NODE // INDUSTRIAL DEFECT DETECTION PROTOCOL</div>
+    </div>
+  </footer>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

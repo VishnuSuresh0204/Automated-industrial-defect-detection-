@@ -1,5 +1,7 @@
 from django.contrib import admin
 from django.urls import path
+from django.conf import settings
+from django.conf.urls.static import static
 from myapp import views
 
 urlpatterns = [
@@ -28,4 +30,5 @@ urlpatterns = [
     path('admin-inspections/', views.admin_inspections),
     path('admin-reports/', views.admin_reports),
     path('admin-delete-org/<int:org_id>/', views.admin_delete_org),
-]
+
+] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

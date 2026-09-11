@@ -1,0 +1,119 @@
+{% extends 'ADMIN/admin_base.html' %}
+{% load static %}
+{% block title %}ANALYTICS REPORTS // NEXUS-QC Intelligence{% endblock %}
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:2.5rem;">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <div class="badge-hud badge-purple" style="margin-bottom:0.5rem;"><i class="fa-solid fa-chart-line"></i> INTELLIGENCE ANALYTICS</div>
+      <h1 style="font-family:var(--font-hud);font-size:2rem;font-weight:800;color:var(--text-bright);">QUALITY ANALYTICS REPORT</h1>
+    </div>
+    <div style="display:flex;gap:0.75rem;">
+      <button class="cyber-btn cyber-btn-outline" onclick="window.print()"><i class="fa-solid fa-file-arrow-down"></i> Export Report</button>
+      <a href="/admin-home/" class="cyber-btn cyber-btn-purple"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+    </div>
+  </div>
+  <div class="metrics-grid">
+    <div class="metric-tile" style="border-left:4px solid var(--purple-neon);">
+      <div class="metric-top"><span class="metric-label">Registered Organizations</span><div class="metric-icon-wrap" style="color:var(--purple-neon);background:rgba(168,85,247,0.12);"><i class="fa-solid fa-building-flag"></i></div></div>
+      <div class="metric-value">{{ total_orgs }}</div>
+      <div class="metric-sub" style="color:#c084fc;"><i class="fa-solid fa-globe"></i> Monitored entities</div>
+    </div>
+    <div class="metric-tile" style="border-left:4px solid var(--cyan-primary);">
+      <div class="metric-top"><span class="metric-label">Total Inspections</span><div class="metric-icon-wrap"><i class="fa-solid fa-boxes-stacked"></i></div></div>
+      <div class="metric-value">{{ total_inspected }}</div>
+      <div class="metric-sub cyan"><i class="fa-solid fa-database"></i> Complete records</div>
+    </div>
+    <div class="metric-tile" style="border-left:4px solid var(--status-defect);">
+      <div class="metric-top"><span class="metric-label">Total Defective</span><div class="metric-icon-wrap" style="color:var(--status-defect);background:rgba(255,0,85,0.12);"><i class="fa-solid fa-triangle-exclamation"></i></div></div>
+      <div class="metric-value" style="color:var(--status-defect);">{{ total_defective }}</div>
+      <div class="metric-sub danger"><i class="fa-solid fa-xmark"></i> Flagged rejections</div>
+    </div>
+    <div class="metric-tile" style="border-left:4px solid var(--status-pass);">
+      <div class="metric-top"><span class="metric-label">Overall Defect Rate</span><div class="metric-icon-wrap" style="color:var(--status-pass);background:rgba(0,255,170,0.12);"><i class="fa-solid fa-percent"></i></div></div>
+      <div class="metric-value" style="color:var(--status-pass);">{{ overall_defect_rate }}%</div>
+      <div class="metric-sub good"><i class="fa-solid fa-chart-bar"></i> Platform-wide average</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:2rem;">
+    <div class="cyber-card">
+      <div class="card-header-hud">
+        <div class="card-title-hud"><i class="fa-solid fa-chart-pie"></i> DEFECT TYPE DISTRIBUTION</div>
+        <span class="card-tag">BY CLASS</span>
+      </div>
+      {% if defect_type_stats %}
+      <div style="display:flex;flex-direction:column;gap:1.1rem;margin-top:0.75rem;">
+        {% for stat in defect_type_stats %}
+        <div>
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-data);font-size:0.88rem;margin-bottom:0.35rem;">
+            <span style="color:var(--text-main);">{{ stat.defect_type__name }}</span>
+            <span style="color:var(--status-defect);font-weight:700;">{{ stat.count }} cases</span>
+          </div>
+          <div style="width:100%;height:7px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;">
+            {% if total_defective > 0 %}
+            <div style="width:{% widthratio stat.count total_defective 100 %}%;height:100%;background:linear-gradient(90deg,var(--status-defect),#ff6b8a);border-radius:99px;"></div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div style="text-align:center;padding:2.5rem;color:var(--text-muted);font-family:var(--font-data);margin-top:0.5rem;">
+        <i class="fa-solid fa-chart-pie" style="font-size:2rem;opacity:0.3;display:block;margin-bottom:0.5rem;"></i>NO DEFECT DATA AVAILABLE
+      </div>
+      {% endif %}
+    </div>
+    <div class="cyber-card">
+      <div class="card-header-hud">
+        <div class="card-title-hud"><i class="fa-solid fa-industry"></i> INDUSTRY SECTOR DISTRIBUTION</div>
+        <span class="card-tag">BY SECTOR</span>
+      </div>
+      {% if industry_stats %}
+      <div style="display:flex;flex-direction:column;gap:1.1rem;margin-top:0.75rem;">
+        {% for stat in industry_stats %}
+        <div>
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-data);font-size:0.88rem;margin-bottom:0.35rem;">
+            <span style="color:var(--text-main);">{{ stat.industry_type }}</span>
+            <span style="color:var(--purple-neon);font-weight:700;">{{ stat.count }} orgs</span>
+          </div>
+          <div style="width:100%;height:7px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;">
+            {% if total_orgs > 0 %}
+            <div style="width:{% widthratio stat.count total_orgs 100 %}%;height:100%;background:linear-gradient(90deg,var(--purple-neon),#c084fc);border-radius:99px;"></div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div style="text-align:center;padding:2.5rem;color:var(--text-muted);font-family:var(--font-data);margin-top:0.5rem;">
+        <i class="fa-solid fa-industry" style="font-size:2rem;opacity:0.3;display:block;margin-bottom:0.5rem;"></i>NO SECTOR DATA AVAILABLE
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="cyber-card">
+    <div class="card-header-hud">
+      <div class="card-title-hud"><i class="fa-solid fa-heart-pulse"></i> PLATFORM HEALTH SUMMARY</div>
+      <span class="badge-hud badge-pass"><i class="fa-solid fa-circle-check"></i> OPERATIONAL</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.25rem;margin-top:0.75rem;">
+      <div style="padding:1rem;background:rgba(0,243,255,0.04);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);text-align:center;">
+        <div style="font-family:var(--font-hud);font-size:0.75rem;color:var(--text-muted);letter-spacing:0.1em;margin-bottom:0.4rem;">DEFECT RATE</div>
+        <div style="font-family:var(--font-hud);font-size:1.8rem;font-weight:800;color:var(--status-pass);">{{ overall_defect_rate }}%</div>
+      </div>
+      <div style="padding:1rem;background:rgba(0,243,255,0.04);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);text-align:center;">
+        <div style="font-family:var(--font-hud);font-size:0.75rem;color:var(--text-muted);letter-spacing:0.1em;margin-bottom:0.4rem;">TOTAL ENTITIES</div>
+        <div style="font-family:var(--font-hud);font-size:1.8rem;font-weight:800;color:var(--purple-neon);">{{ total_orgs }}</div>
+      </div>
+      <div style="padding:1rem;background:rgba(0,243,255,0.04);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);text-align:center;">
+        <div style="font-family:var(--font-hud);font-size:0.75rem;color:var(--text-muted);letter-spacing:0.1em;margin-bottom:0.4rem;">TOTAL RECORDS</div>
+        <div style="font-family:var(--font-hud);font-size:1.8rem;font-weight:800;color:var(--cyan-primary);">{{ total_inspected }}</div>
+      </div>
+      <div style="padding:1rem;background:rgba(0,243,255,0.04);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);text-align:center;">
+        <div style="font-family:var(--font-hud);font-size:0.75rem;color:var(--text-muted);letter-spacing:0.1em;margin-bottom:0.4rem;">TOTAL DEFECTIVE</div>
+        <div style="font-family:var(--font-hud);font-size:1.8rem;font-weight:800;color:var(--status-defect);">{{ total_defective }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

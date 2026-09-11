@@ -1,0 +1,102 @@
+{% extends 'ADMIN/admin_base.html' %}
+{% load static %}
+{% block title %}ORGANIZATIONS // NEXUS-QC Admin Matrix{% endblock %}
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:2.5rem;">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <div class="badge-hud badge-purple" style="margin-bottom:0.5rem;"><i class="fa-solid fa-building-flag"></i> REGISTERED ENTITIES</div>
+      <h1 style="font-family:var(--font-hud);font-size:2rem;font-weight:800;color:var(--text-bright);">ORGANIZATION REGISTRY</h1>
+    </div>
+    <div style="display:flex;gap:0.75rem;">
+      <span class="badge-hud badge-purple" style="padding:0.5rem 1rem;font-size:0.85rem;"><i class="fa-solid fa-database"></i> {{ total_count }} ENTITIES</span>
+      <a href="/admin-home/" class="cyber-btn cyber-btn-outline"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+    </div>
+  </div>
+  <div class="metrics-grid">
+    <div class="metric-tile" style="border-left:4px solid var(--purple-neon);">
+      <div class="metric-top"><span class="metric-label">Total Organizations</span><div class="metric-icon-wrap" style="color:var(--purple-neon);background:rgba(168,85,247,0.12);"><i class="fa-solid fa-building-flag"></i></div></div>
+      <div class="metric-value">{{ total_count }}</div>
+      <div class="metric-sub" style="color:#c084fc;"><i class="fa-solid fa-globe"></i> Active registrations</div>
+    </div>
+  </div>
+  <div class="cyber-card" style="border-left:4px solid var(--purple-neon);">
+    <div class="card-header-hud">
+      <div class="card-title-hud"><i class="fa-solid fa-sliders"></i> SET QUALITY THRESHOLD</div>
+      <span class="card-tag">ADMIN CONTROL</span>
+    </div>
+    <form method="post" action="/set-quality-threshold/" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:flex-end;margin-top:0.75rem;">
+      {% csrf_token %}
+      <div style="flex:1;min-width:180px;">
+        <label style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);letter-spacing:0.08em;display:block;margin-bottom:0.3rem;">SELECT ORGANIZATION</label>
+        <select name="org_id" required class="cyber-input">
+          <option value="">-- Choose Entity --</option>
+          {% for item in org_data %}<option value="{{ item.org.id }}">{{ item.org.organization_name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div style="flex:1;min-width:120px;">
+        <label style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);letter-spacing:0.08em;display:block;margin-bottom:0.3rem;">THRESHOLD YEAR</label>
+        <input type="number" name="year" value="2026" min="2020" max="2030" required class="cyber-input">
+      </div>
+      <div style="flex:1;min-width:160px;">
+        <label style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);letter-spacing:0.08em;display:block;margin-bottom:0.3rem;">MAX DEFECT RATE (%)</label>
+        <input type="number" name="max_defect_rate" step="0.01" min="0" max="100" placeholder="e.g. 5.0" required class="cyber-input">
+      </div>
+      <button type="submit" class="cyber-btn cyber-btn-purple" style="white-space:nowrap;"><i class="fa-solid fa-gear"></i> Apply Threshold</button>
+    </form>
+  </div>
+  <div class="cyber-card">
+    <div class="card-header-hud">
+      <div class="card-title-hud"><i class="fa-solid fa-table"></i> ENTITY DATA MATRIX</div>
+      <span class="card-tag">{{ total_count }} ENTRIES</span>
+    </div>
+    {% if org_data %}
+    <div class="table-responsive" style="margin-top:0.5rem;">
+      <table class="cyber-table">
+        <thead>
+          <tr><th>Organization</th><th>Industry</th><th>Total Inspected</th><th>Defective</th><th>Defect Rate</th><th>Threshold</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for item in org_data %}
+          <tr>
+            <td>
+              <div style="font-weight:600;color:var(--text-bright);">{{ item.org.organization_name }}</div>
+              <div style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);">{{ item.org.email }}</div>
+            </td>
+            <td><span class="badge-hud badge-purple" style="font-size:0.7rem;">{{ item.org.industry_type }}</span></td>
+            <td class="text-cyan">{{ item.inspected_count }}</td>
+            <td style="color:var(--status-defect);">{{ item.defective_count }}</td>
+            <td>
+              {% if item.threshold and item.defect_rate > item.threshold %}
+                <span style="color:var(--status-defect);font-weight:700;">{{ item.defect_rate }}% <i class="fa-solid fa-arrow-up" style="font-size:0.7rem;"></i></span>
+              {% else %}
+                <span style="color:var(--status-pass);">{{ item.defect_rate }}%</span>
+              {% endif %}
+            </td>
+            <td style="font-family:var(--font-data);color:var(--text-muted);">
+              {% if item.threshold %}{{ item.threshold }}% ({{ item.threshold_year }}){% else %}Not set{% endif %}
+            </td>
+            <td>
+              {% if item.inspected_count == 0 %}<span class="badge-hud badge-purple">NO DATA</span>
+              {% elif item.threshold and item.defect_rate > item.threshold %}<span class="badge-hud badge-defect"><i class="fa-solid fa-exclamation"></i> BREACH</span>
+              {% else %}<span class="badge-hud badge-pass"><i class="fa-solid fa-check"></i> OK</span>{% endif %}
+            </td>
+            <td>
+              <a href="/admin-delete-org/{{ item.org.id }}/" class="cyber-btn cyber-btn-danger" style="padding:0.3rem 0.6rem;font-size:0.7rem;" onclick="return confirm('Delete {{ item.org.organization_name }}? This is irreversible.')">
+                <i class="fa-solid fa-trash"></i> Delete
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div style="text-align:center;padding:3rem;color:var(--text-muted);font-family:var(--font-data);">
+        <i class="fa-solid fa-building" style="font-size:2.5rem;opacity:0.3;display:block;margin-bottom:0.75rem;"></i>
+        NO ORGANIZATIONS REGISTERED
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

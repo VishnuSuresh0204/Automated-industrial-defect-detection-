@@ -54,9 +54,12 @@
 
       <!-- Admin Navigation -->
       <ul class="nav-links">
-        <li><a href="/admin-home/" class="nav-link {% if request.path == '/admin-home/' %}active{% endif %}"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
-        <li><a href="/admin/" target="_blank" class="nav-link"><i class="fa-solid fa-sliders"></i> Django Admin</a></li>
-        <li><a href="/" class="nav-link"><i class="fa-solid fa-globe"></i> Public Portal</a></li>
+        <li><a href="/admin-home/" class="nav-link nav-link-admin {% if request.path == '/admin-home/' %}active{% endif %}"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+        <li><a href="/admin-organizations/" class="nav-link nav-link-admin {% if request.path == '/admin-organizations/' %}active{% endif %}"><i class="fa-solid fa-building-flag"></i> Organizations</a></li>
+        <li><a href="/admin-inspections/" class="nav-link nav-link-admin {% if request.path == '/admin-inspections/' %}active{% endif %}"><i class="fa-solid fa-microscope"></i> Inspections</a></li>
+        <li><a href="/admin-reports/" class="nav-link nav-link-admin {% if request.path == '/admin-reports/' %}active{% endif %}"><i class="fa-solid fa-chart-line"></i> Reports</a></li>
+        <li><a href="/admin/" target="_blank" class="nav-link nav-link-admin"><i class="fa-solid fa-sliders"></i> DB Admin</a></li>
+        <li><a href="/" class="nav-link"><i class="fa-solid fa-globe"></i> Public</a></li>
       </ul>
 
       <!-- Admin Actions & Profile -->

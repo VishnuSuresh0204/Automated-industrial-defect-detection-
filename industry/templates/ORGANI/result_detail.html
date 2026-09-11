@@ -1,0 +1,89 @@
+{% extends 'ORGANI/org_base.html' %}
+{% load static %}
+{% block title %}RESULT #{{ result.id }} // NEXUS-QC Inspection Detail{% endblock %}
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:2.5rem;">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <div class="badge-hud {% if result.verdict == 'Defective' %}badge-defect{% elif result.verdict == 'Non-Defective' %}badge-pass{% else %}badge-purple{% endif %}" style="margin-bottom:0.5rem;">
+        INSPECTION #{{ result.id }} // {{ result.verdict|upper }}
+      </div>
+      <h1 style="font-family:var(--font-hud);font-size:2rem;font-weight:800;color:var(--text-bright);">INSPECTION DETAIL</h1>
+    </div>
+    <a href="/inspection-history/" class="cyber-btn cyber-btn-outline"><i class="fa-solid fa-arrow-left"></i> Back to History</a>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:2rem;">
+    <div class="cyber-card">
+      <div class="card-header-hud">
+        <div class="card-title-hud"><i class="fa-solid fa-camera"></i> PRODUCT IMAGE</div>
+        {% if result.verdict == 'Defective' %}<span class="badge-hud badge-defect"><i class="fa-solid fa-xmark"></i> DEFECTIVE</span>
+        {% elif result.verdict == 'Non-Defective' %}<span class="badge-hud badge-pass"><i class="fa-solid fa-check"></i> PASSED</span>
+        {% else %}<span class="badge-hud badge-purple"><i class="fa-solid fa-clock"></i> PENDING</span>{% endif %}
+      </div>
+      <div style="position:relative;border-radius:var(--radius-sm);overflow:hidden;background:#030712;border:1px solid var(--border-subtle);margin-top:0.75rem;">
+        {% if result.product_image.image %}
+          <img src="{{ result.product_image.image.url }}" alt="Product Image" style="width:100%;max-height:380px;object-fit:cover;display:block;">
+          {% if result.verdict == 'Defective' %}
+          <div style="position:absolute;top:12px;right:12px;font-family:var(--font-hud);font-size:0.78rem;background:var(--status-defect);color:#fff;padding:4px 10px;border-radius:2px;">DEFECT DETECTED</div>
+          {% elif result.verdict == 'Non-Defective' %}
+          <div style="position:absolute;top:12px;right:12px;font-family:var(--font-hud);font-size:0.78rem;background:var(--status-pass);color:#000;padding:4px 10px;border-radius:2px;">QUALITY PASSED</div>
+          {% else %}
+          <div style="position:absolute;top:12px;right:12px;font-family:var(--font-hud);font-size:0.78rem;background:#ffaa00;color:#000;padding:4px 10px;border-radius:2px;">UNDER REVIEW</div>
+          {% endif %}
+        {% else %}
+          <div style="height:220px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-family:var(--font-data);">
+            <i class="fa-solid fa-image" style="font-size:3rem;opacity:0.3;"></i>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="cyber-card">
+      <div class="card-header-hud">
+        <div class="card-title-hud"><i class="fa-solid fa-clipboard-list"></i> INSPECTION METADATA</div>
+        <span class="card-tag">RECORD #{{ result.id }}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.9rem;margin-top:0.75rem;">
+        <div style="display:flex;justify-content:space-between;padding:0.75rem;background:rgba(0,243,255,0.04);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);">
+          <span style="font-family:var(--font-data);font-size:0.82rem;color:var(--text-muted);letter-spacing:0.06em;">PRODUCT NAME</span>
+          <span style="font-weight:600;color:var(--text-bright);">{{ result.product_image.product_name|default:"Not specified" }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.75rem;background:rgba(0,243,255,0.04);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);">
+          <span style="font-family:var(--font-data);font-size:0.82rem;color:var(--text-muted);letter-spacing:0.06em;">BATCH ID</span>
+          <span style="font-weight:600;color:var(--cyan-primary);font-family:var(--font-data);">{{ result.product_image.batch_id|default:"Not specified" }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.75rem;background:rgba(0,243,255,0.04);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);">
+          <span style="font-family:var(--font-data);font-size:0.82rem;color:var(--text-muted);letter-spacing:0.06em;">INSPECTION DATE</span>
+          <span style="font-weight:600;color:var(--text-bright);font-family:var(--font-data);">{{ result.inspected_date|date:"Y-m-d H:i:s" }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:0.75rem;background:rgba(0,243,255,0.04);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);">
+          <span style="font-family:var(--font-data);font-size:0.82rem;color:var(--text-muted);letter-spacing:0.06em;">FINAL VERDICT</span>
+          {% if result.verdict == 'Defective' %}<span class="badge-hud badge-defect"><i class="fa-solid fa-xmark"></i> DEFECTIVE</span>
+          {% elif result.verdict == 'Non-Defective' %}<span class="badge-hud badge-pass"><i class="fa-solid fa-check"></i> NON-DEFECTIVE</span>
+          {% else %}<span class="badge-hud badge-purple"><i class="fa-solid fa-clock"></i> PENDING</span>{% endif %}
+        </div>
+        {% if result.defect_type %}
+        <div style="display:flex;justify-content:space-between;padding:0.75rem;background:rgba(255,0,85,0.06);border:1px solid rgba(255,0,85,0.2);border-radius:var(--radius-sm);">
+          <span style="font-family:var(--font-data);font-size:0.82rem;color:var(--text-muted);letter-spacing:0.06em;">DEFECT CLASS</span>
+          <span style="font-weight:600;color:var(--status-defect);">{{ result.defect_type.name }}</span>
+        </div>
+        {% if result.defect_type.description %}
+        <div style="padding:0.75rem;background:rgba(255,0,85,0.04);border:1px solid rgba(255,0,85,0.12);border-radius:var(--radius-sm);">
+          <div style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);letter-spacing:0.06em;margin-bottom:0.3rem;">DEFECT DESCRIPTION</div>
+          <div style="font-size:0.9rem;color:var(--text-main);">{{ result.defect_type.description }}</div>
+        </div>
+        {% endif %}
+        {% endif %}
+        {% if result.verdict == 'Pending' %}
+        <div style="padding:1rem;background:rgba(255,170,0,0.06);border:1px solid rgba(255,170,0,0.25);border-radius:var(--radius-sm);display:flex;gap:0.75rem;align-items:flex-start;">
+          <i class="fa-solid fa-hourglass-half" style="color:#ffaa00;font-size:1.2rem;margin-top:0.1rem;"></i>
+          <div>
+            <div style="font-family:var(--font-hud);font-size:0.8rem;color:#ffaa00;margin-bottom:0.2rem;">AWAITING REVIEW</div>
+            <div style="font-size:0.86rem;color:var(--text-muted);">This inspection is in queue. Our quality inspector will review and record a verdict shortly.</div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

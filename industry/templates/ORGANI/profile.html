@@ -1,0 +1,79 @@
+{% extends 'ORGANI/org_base.html' %}
+{% load static %}
+{% block title %}ORG PROFILE // NEXUS-QC Identity Matrix{% endblock %}
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:2.5rem;">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <div class="badge-hud badge-cyan" style="margin-bottom:0.5rem;"><i class="fa-solid fa-building-circle-check"></i> ORGANIZATION IDENTITY NODE</div>
+      <h1 style="font-family:var(--font-hud);font-size:2rem;font-weight:800;color:var(--text-bright);">ORGANIZATION PROFILE</h1>
+    </div>
+    <a href="/inspection-history/" class="cyber-btn cyber-btn-outline"><i class="fa-solid fa-list-check"></i> View Inspections</a>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:2rem;">
+    <div class="cyber-card">
+      <div class="card-header-hud">
+        <div class="card-title-hud"><i class="fa-solid fa-chart-bar"></i> ORG STATISTICS</div>
+        <span class="badge-hud badge-pass"><i class="fa-solid fa-circle-check"></i> ACTIVE</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:1.25rem;margin-top:0.75rem;">
+        <div class="metric-tile" style="border-left:4px solid var(--cyan-primary);">
+          <div class="metric-top"><span class="metric-label">Organization Name</span><div class="metric-icon-wrap"><i class="fa-solid fa-building"></i></div></div>
+          <div class="metric-value" style="font-size:1.3rem;">{{ org.organization_name }}</div>
+        </div>
+        <div class="metric-tile" style="border-left:4px solid var(--purple-neon);">
+          <div class="metric-top"><span class="metric-label">Industry Sector</span><div class="metric-icon-wrap" style="color:var(--purple-neon);background:rgba(168,85,247,0.12);"><i class="fa-solid fa-industry"></i></div></div>
+          <div class="metric-value" style="font-size:1.3rem;">{{ org.industry_type }}</div>
+        </div>
+        <div class="metric-tile" style="border-left:4px solid var(--status-pass);">
+          <div class="metric-top"><span class="metric-label">Total Inspections</span><div class="metric-icon-wrap" style="color:var(--status-pass);background:rgba(0,255,170,0.12);"><i class="fa-solid fa-microscope"></i></div></div>
+          <div class="metric-value">{{ total_inspections }} <span style="font-size:0.9rem;color:var(--text-muted);font-family:var(--font-data);">RECORDS</span></div>
+          <div class="metric-sub cyan"><i class="fa-solid fa-gauge"></i> Cumulative submissions</div>
+        </div>
+        <div class="metric-tile" style="border-left:4px solid #ffaa00;">
+          <div class="metric-top"><span class="metric-label">Registered Since</span><div class="metric-icon-wrap" style="color:#ffaa00;background:rgba(255,170,0,0.12);"><i class="fa-solid fa-calendar-check"></i></div></div>
+          <div class="metric-value" style="font-size:1.1rem;">{{ org.created_at|date:"Y-m-d" }}</div>
+        </div>
+        <div style="padding:1rem;background:rgba(0,243,255,0.04);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);">
+          <div style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);margin-bottom:0.35rem;letter-spacing:0.06em;">CONTACT &amp; LOCATION</div>
+          <div style="font-size:0.92rem;color:var(--text-main);margin-bottom:0.25rem;"><i class="fa-solid fa-envelope text-cyan" style="width:18px;"></i> {{ org.email }}</div>
+          <div style="font-size:0.92rem;color:var(--text-main);margin-bottom:0.25rem;"><i class="fa-solid fa-phone text-cyan" style="width:18px;"></i> {{ org.phone }}</div>
+          <div style="font-size:0.92rem;color:var(--text-main);"><i class="fa-solid fa-location-dot text-cyan" style="width:18px;"></i> {{ org.address }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="cyber-card">
+      <div class="card-header-hud">
+        <div class="card-title-hud"><i class="fa-solid fa-pen-to-square"></i> UPDATE CREDENTIALS</div>
+        <span class="card-tag">EDITABLE</span>
+      </div>
+      <form method="post" style="display:flex;flex-direction:column;gap:1.1rem;margin-top:0.75rem;">
+        {% csrf_token %}
+        <div>
+          <label style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);letter-spacing:0.08em;display:block;margin-bottom:0.3rem;">ORGANIZATION NAME</label>
+          <input type="text" name="organization_name" value="{{ org.organization_name }}" required class="cyber-input">
+        </div>
+        <div>
+          <label style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);letter-spacing:0.08em;display:block;margin-bottom:0.3rem;">EMAIL ADDRESS</label>
+          <input type="email" name="email" value="{{ org.email }}" required class="cyber-input">
+        </div>
+        <div>
+          <label style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);letter-spacing:0.08em;display:block;margin-bottom:0.3rem;">CONTACT PHONE</label>
+          <input type="text" name="phone" value="{{ org.phone }}" class="cyber-input">
+        </div>
+        <div>
+          <label style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);letter-spacing:0.08em;display:block;margin-bottom:0.3rem;">FACILITY ADDRESS</label>
+          <textarea name="address" rows="3" class="cyber-input" style="resize:vertical;">{{ org.address }}</textarea>
+        </div>
+        <div>
+          <label style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);letter-spacing:0.08em;display:block;margin-bottom:0.3rem;">INDUSTRY SECTOR</label>
+          <input type="text" name="industry_type" value="{{ org.industry_type }}" class="cyber-input">
+        </div>
+        <button type="submit" class="cyber-btn cyber-btn-cyan" style="width:100%;justify-content:center;padding:0.8rem;">
+          <i class="fa-solid fa-floppy-disk"></i> COMMIT PROFILE UPDATE
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

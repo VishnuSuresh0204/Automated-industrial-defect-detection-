@@ -1,0 +1,99 @@
+{% extends 'ORGANI/org_base.html' %}
+{% load static %}
+{% block title %}SUBMIT IMAGE // NEXUS-QC Inspection Upload{% endblock %}
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:2.5rem;">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <div class="badge-hud badge-cyan" style="margin-bottom:0.5rem;"><i class="fa-solid fa-upload"></i> IMAGE SUBMISSION TERMINAL</div>
+      <h1 style="font-family:var(--font-hud);font-size:2rem;font-weight:800;color:var(--text-bright);">SUBMIT PRODUCT IMAGE</h1>
+    </div>
+    <a href="/inspection-history/" class="cyber-btn cyber-btn-outline"><i class="fa-solid fa-list-check"></i> View History</a>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(400px,1fr));gap:2rem;">
+    <div class="cyber-card">
+      <div class="card-header-hud">
+        <div class="card-title-hud"><i class="fa-solid fa-camera"></i> IMAGE CAPTURE PROTOCOL</div>
+        <span class="badge-hud badge-pass"><span class="pulse-dot"></span> READY</span>
+      </div>
+      <form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:1.25rem;margin-top:0.75rem;" id="upload-form">
+        {% csrf_token %}
+        <div>
+          <label style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);letter-spacing:0.08em;display:block;margin-bottom:0.3rem;">PRODUCT NAME <span style="color:var(--cyan-primary);">(OPTIONAL)</span></label>
+          <input type="text" name="product_name" placeholder="e.g. Engine Valve - Type A" class="cyber-input">
+        </div>
+        <div>
+          <label style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);letter-spacing:0.08em;display:block;margin-bottom:0.3rem;">BATCH ID <span style="color:var(--cyan-primary);">(OPTIONAL)</span></label>
+          <input type="text" name="batch_id" placeholder="e.g. BATCH-B-9021" class="cyber-input">
+        </div>
+        <div>
+          <label style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);letter-spacing:0.08em;display:block;margin-bottom:0.5rem;">PRODUCT IMAGE <span style="color:var(--status-defect);">*REQUIRED</span></label>
+          <div id="drop-zone" onclick="document.getElementById('image-input').click()" style="border:2px dashed var(--border-cyan);border-radius:var(--radius-md);padding:2.5rem;text-align:center;cursor:pointer;transition:all 0.3s;background:rgba(0,243,255,0.03);" onmouseover="this.style.borderColor='var(--cyan-primary)';this.style.background='rgba(0,243,255,0.07)';" onmouseout="this.style.borderColor='var(--border-cyan)';this.style.background='rgba(0,243,255,0.03)';">
+            <div id="drop-icon" style="font-size:2.5rem;color:var(--cyan-primary);margin-bottom:0.75rem;"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+            <div style="font-family:var(--font-hud);font-size:0.85rem;color:var(--text-main);margin-bottom:0.35rem;">DROP FILE OR CLICK TO BROWSE</div>
+            <div id="file-name-label" style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);">PNG, JPG, WEBP &bull; MAX 10MB</div>
+          </div>
+          <input type="file" name="image" id="image-input" accept="image/*" required style="display:none;" onchange="previewImage(event)">
+          <img id="image-preview" src="" alt="Preview" style="display:none;width:100%;margin-top:1rem;border-radius:var(--radius-sm);border:1px solid var(--border-cyan);max-height:220px;object-fit:cover;">
+        </div>
+        <button type="submit" class="cyber-btn cyber-btn-cyan" style="width:100%;justify-content:center;padding:0.85rem;" id="submit-btn">
+          <i class="fa-solid fa-paper-plane"></i> SUBMIT FOR INSPECTION
+        </button>
+      </form>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1.5rem;">
+      <div class="cyber-card">
+        <div class="card-header-hud">
+          <div class="card-title-hud"><i class="fa-solid fa-circle-info"></i> INSPECTION PROTOCOL</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:1rem;margin-top:0.75rem;">
+          <div style="display:flex;gap:0.85rem;align-items:flex-start;">
+            <div style="width:32px;height:32px;border-radius:50%;background:rgba(0,243,255,0.12);border:1px solid var(--cyan-primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-hud);font-size:0.75rem;color:var(--cyan-primary);">01</div>
+            <div><div style="font-weight:600;color:var(--text-bright);margin-bottom:0.2rem;">Upload Product Image</div><div style="font-size:0.88rem;color:var(--text-muted);">Submit a clear, well-lit image of your product or component.</div></div>
+          </div>
+          <div style="display:flex;gap:0.85rem;align-items:flex-start;">
+            <div style="width:32px;height:32px;border-radius:50%;background:rgba(168,85,247,0.12);border:1px solid var(--purple-neon);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-hud);font-size:0.75rem;color:var(--purple-neon);">02</div>
+            <div><div style="font-weight:600;color:var(--text-bright);margin-bottom:0.2rem;">Expert Review Queue</div><div style="font-size:0.88rem;color:var(--text-muted);">Your submission enters the queue and awaits our quality inspector's review.</div></div>
+          </div>
+          <div style="display:flex;gap:0.85rem;align-items:flex-start;">
+            <div style="width:32px;height:32px;border-radius:50%;background:rgba(0,255,170,0.12);border:1px solid var(--status-pass);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-hud);font-size:0.75rem;color:var(--status-pass);">03</div>
+            <div><div style="font-weight:600;color:var(--text-bright);margin-bottom:0.2rem;">Receive Verdict</div><div style="font-size:0.88rem;color:var(--text-muted);">Result recorded as Defective or Non-Defective, logged with timestamp.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="cyber-card" style="border-left:4px solid #ffaa00;">
+        <div class="card-header-hud">
+          <div class="card-title-hud" style="color:#ffaa00;"><i class="fa-solid fa-triangle-exclamation"></i> IMAGE GUIDELINES</div>
+        </div>
+        <ul style="list-style:none;display:flex;flex-direction:column;gap:0.6rem;margin-top:0.75rem;">
+          <li style="font-size:0.88rem;color:var(--text-muted);display:flex;gap:0.5rem;align-items:center;"><i class="fa-solid fa-check text-cyan" style="width:14px;"></i> Ensure product is in focus and well-lit</li>
+          <li style="font-size:0.88rem;color:var(--text-muted);display:flex;gap:0.5rem;align-items:center;"><i class="fa-solid fa-check text-cyan" style="width:14px;"></i> Use neutral, contrasting background</li>
+          <li style="font-size:0.88rem;color:var(--text-muted);display:flex;gap:0.5rem;align-items:center;"><i class="fa-solid fa-check text-cyan" style="width:14px;"></i> Capture full component surface</li>
+          <li style="font-size:0.88rem;color:var(--text-muted);display:flex;gap:0.5rem;align-items:center;"><i class="fa-solid fa-xmark" style="color:var(--status-defect);width:14px;"></i> Avoid blurry or overexposed photos</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function previewImage(event) {
+  var file = event.target.files[0];
+  var preview = document.getElementById('image-preview');
+  var label = document.getElementById('file-name-label');
+  var icon = document.getElementById('drop-icon');
+  if (file) {
+    label.textContent = file.name + ' (' + (file.size/1024/1024).toFixed(2) + ' MB)';
+    label.style.color = 'var(--cyan-primary)';
+    icon.innerHTML = '<i class="fa-solid fa-check-circle"></i>';
+    icon.style.color = 'var(--status-pass)';
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = 'block';
+  }
+}
+document.getElementById('upload-form').addEventListener('submit', function() {
+  var btn = document.getElementById('submit-btn');
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> UPLOADING...';
+  btn.disabled = true;
+});
+</script>
+{% endblock %}

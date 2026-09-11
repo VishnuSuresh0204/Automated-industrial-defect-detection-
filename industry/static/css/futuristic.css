@@ -767,6 +767,54 @@ html, body {
 }
 
 /* ==========================================================================
+   FORM INPUTS
+   ========================================================================== */
+
+.cyber-input {
+  width: 100%;
+  background: rgba(0, 243, 255, 0.04);
+  border: 1px solid var(--border-cyan);
+  color: var(--text-bright);
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  appearance: none;
+}
+
+.cyber-input:focus {
+  border-color: var(--cyan-primary);
+  box-shadow: 0 0 0 2px rgba(0, 243, 255, 0.12);
+}
+
+.cyber-input option {
+  background: #0a1428;
+  color: var(--text-main);
+}
+
+/* ==========================================================================
+   EXTRA BADGES
+   ========================================================================== */
+
+.badge-warning {
+  background: rgba(255, 170, 0, 0.12);
+  color: #ffaa00;
+  border-color: rgba(255, 170, 0, 0.35);
+}
+
+/* Admin-specific nav links */
+.nav-link-admin {
+  color: #c084fc;
+}
+.nav-link-admin:hover, .nav-link-admin.active {
+  color: var(--purple-neon);
+  border-color: rgba(168, 85, 247, 0.5);
+  background: rgba(168, 85, 247, 0.08);
+}
+
+/* ==========================================================================
    RESPONSIVENESS
    ========================================================================== */
 

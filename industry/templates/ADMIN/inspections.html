@@ -1,0 +1,124 @@
+{% extends 'ADMIN/admin_base.html' %}
+{% load static %}
+{% block title %}ALL INSPECTIONS // NEXUS-QC Admin Review Panel{% endblock %}
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:2.5rem;">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <div class="badge-hud badge-purple" style="margin-bottom:0.5rem;"><i class="fa-solid fa-microscope"></i> GLOBAL INSPECTION MATRIX</div>
+      <h1 style="font-family:var(--font-hud);font-size:2rem;font-weight:800;color:var(--text-bright);">INSPECTION REVIEW PANEL</h1>
+    </div>
+    <a href="/admin-home/" class="cyber-btn cyber-btn-outline"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+  </div>
+  <div class="metrics-grid">
+    <div class="metric-tile" style="border-left:4px solid var(--cyan-primary);">
+      <div class="metric-top"><span class="metric-label">Total Inspections</span><div class="metric-icon-wrap"><i class="fa-solid fa-boxes-stacked"></i></div></div>
+      <div class="metric-value">{{ results|length }}</div>
+      <div class="metric-sub cyan"><i class="fa-solid fa-database"></i> All records</div>
+    </div>
+    <div class="metric-tile" style="border-left:4px solid var(--status-pass);">
+      <div class="metric-top"><span class="metric-label">Non-Defective</span><div class="metric-icon-wrap" style="color:var(--status-pass);background:rgba(0,255,170,0.12);"><i class="fa-solid fa-check-circle"></i></div></div>
+      <div class="metric-value" style="color:var(--status-pass);">{{ non_defective_results|length }}</div>
+      <div class="metric-sub good"><i class="fa-solid fa-check-double"></i> Clean parts</div>
+    </div>
+    <div class="metric-tile" style="border-left:4px solid var(--status-defect);">
+      <div class="metric-top"><span class="metric-label">Defective</span><div class="metric-icon-wrap" style="color:var(--status-defect);background:rgba(255,0,85,0.12);"><i class="fa-solid fa-triangle-exclamation"></i></div></div>
+      <div class="metric-value" style="color:var(--status-defect);">{{ defective_results|length }}</div>
+      <div class="metric-sub danger"><i class="fa-solid fa-xmark"></i> Flagged parts</div>
+    </div>
+    <div class="metric-tile" style="border-left:4px solid #ffaa00;">
+      <div class="metric-top"><span class="metric-label">Pending Review</span><div class="metric-icon-wrap" style="color:#ffaa00;background:rgba(255,170,0,0.12);"><i class="fa-solid fa-hourglass-half"></i></div></div>
+      <div class="metric-value" style="color:#ffaa00;">{{ pending_results|length }}</div>
+      <div class="metric-sub" style="color:#ffaa00;"><i class="fa-solid fa-clock"></i> Needs attention</div>
+    </div>
+  </div>
+  {% if pending_results %}
+  <div class="cyber-card" style="border-left:4px solid #ffaa00;">
+    <div class="card-header-hud">
+      <div class="card-title-hud" style="color:#ffaa00;"><i class="fa-solid fa-bell"></i> PRIORITY QUEUE -- PENDING REVIEWS</div>
+      <span class="badge-hud" style="background:rgba(255,170,0,0.15);border-color:rgba(255,170,0,0.4);color:#ffaa00;">{{ pending_results|length }} QUEUED</span>
+    </div>
+    <div class="table-responsive" style="margin-top:0.5rem;">
+      <table class="cyber-table">
+        <thead>
+          <tr><th>#ID</th><th>Organization</th><th>Product</th><th>Batch</th><th>Submitted</th><th>Defect Type</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for result in pending_results %}
+          <tr>
+            <td><strong style="color:#ffaa00;">#{{ result.id }}</strong></td>
+            <td>{{ result.organization.organization_name }}</td>
+            <td>{{ result.product_image.product_name|default:"--" }}</td>
+            <td style="font-family:var(--font-data);color:var(--text-muted);">{{ result.product_image.batch_id|default:"--" }}</td>
+            <td style="font-family:var(--font-data);font-size:0.82rem;color:var(--text-muted);">{{ result.inspected_date|date:"Y-m-d H:i" }}</td>
+            <td>
+              <select id="defect-sel-{{ result.id }}" class="cyber-input" style="padding:0.3rem 0.5rem;font-size:0.78rem;width:160px;">
+                <option value="">No Defect</option>
+                {% for dt in defect_types %}<option value="{{ dt.id }}">{{ dt.name }}</option>{% endfor %}
+              </select>
+            </td>
+            <td>
+              <div style="display:flex;gap:0.5rem;">
+                <form method="post" action="/review-inspection/" style="display:inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="result_id" value="{{ result.id }}">
+                  <input type="hidden" name="action" value="mark_defective">
+                  <input type="hidden" name="defect_type_id" id="defect-hid-{{ result.id }}" value="">
+                  <button type="submit" class="cyber-btn cyber-btn-danger" style="padding:0.3rem 0.7rem;font-size:0.7rem;" onclick="document.getElementById('defect-hid-{{ result.id }}').value=document.getElementById('defect-sel-{{ result.id }}').value">
+                    <i class="fa-solid fa-xmark"></i> Defective
+                  </button>
+                </form>
+                <form method="post" action="/review-inspection/" style="display:inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="result_id" value="{{ result.id }}">
+                  <input type="hidden" name="action" value="mark_non_defective">
+                  <button type="submit" class="cyber-btn cyber-btn-outline" style="padding:0.3rem 0.7rem;font-size:0.7rem;border-color:var(--status-pass);color:var(--status-pass);">
+                    <i class="fa-solid fa-check"></i> Pass
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+  <div class="cyber-card">
+    <div class="card-header-hud">
+      <div class="card-title-hud"><i class="fa-solid fa-table-list"></i> COMPLETE INSPECTION LEDGER</div>
+      <span class="card-tag">ALL RECORDS</span>
+    </div>
+    {% if results %}
+    <div class="table-responsive" style="margin-top:0.5rem;">
+      <table class="cyber-table">
+        <thead>
+          <tr><th>#ID</th><th>Organization</th><th>Product</th><th>Defect Type</th><th>Verdict</th><th>Date</th></tr>
+        </thead>
+        <tbody>
+          {% for result in results %}
+          <tr>
+            <td><strong>#{{ result.id }}</strong></td>
+            <td>{{ result.organization.organization_name }}</td>
+            <td>{{ result.product_image.product_name|default:"--" }}</td>
+            <td>{% if result.defect_type %}<span style="color:var(--status-defect);">{{ result.defect_type.name }}</span>{% else %}<span style="color:var(--text-muted);">--</span>{% endif %}</td>
+            <td>
+              {% if result.verdict == 'Defective' %}<span class="badge-hud badge-defect"><i class="fa-solid fa-xmark"></i> DEFECTIVE</span>
+              {% elif result.verdict == 'Non-Defective' %}<span class="badge-hud badge-pass"><i class="fa-solid fa-check"></i> PASSED</span>
+              {% else %}<span class="badge-hud badge-purple"><i class="fa-solid fa-clock"></i> PENDING</span>{% endif %}
+            </td>
+            <td style="font-family:var(--font-data);font-size:0.82rem;color:var(--text-muted);">{{ result.inspected_date|date:"Y-m-d H:i" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:3rem;color:var(--text-muted);font-family:var(--font-data);">
+      <i class="fa-solid fa-inbox" style="font-size:2.5rem;opacity:0.3;display:block;margin-bottom:0.75rem;"></i>NO INSPECTION RECORDS FOUND
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
