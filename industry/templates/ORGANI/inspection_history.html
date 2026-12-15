@@ -5,55 +5,65 @@
 <div style="display:flex;flex-direction:column;gap:2.5rem;">
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
     <div>
-      <div class="badge-hud badge-cyan" style="margin-bottom:0.5rem;"><i class="fa-solid fa-list-check"></i> INSPECTION LOG MATRIX</div>
+      <div class="badge-hud badge-cyan" style="margin-bottom:0.5rem;"><i class="fa-solid fa-list-check"></i> ML INSPECTION LOG MATRIX</div>
       <h1 style="font-family:var(--font-hud);font-size:2rem;font-weight:800;color:var(--text-bright);">INSPECTION HISTORY</h1>
     </div>
-    <a href="/upload-image/" class="cyber-btn cyber-btn-cyan"><i class="fa-solid fa-upload"></i> New Submission</a>
+    <a href="/upload-image/" class="cyber-btn cyber-btn-cyan"><i class="fa-solid fa-upload"></i> Upload &amp; Detect</a>
   </div>
   <div class="metrics-grid">
     <div class="metric-tile" style="border-left:4px solid var(--cyan-primary);">
-      <div class="metric-top"><span class="metric-label">Total Submitted</span><div class="metric-icon-wrap"><i class="fa-solid fa-boxes-stacked"></i></div></div>
+      <div class="metric-top"><span class="metric-label">Total Scanned</span><div class="metric-icon-wrap"><i class="fa-solid fa-boxes-stacked"></i></div></div>
       <div class="metric-value">{{ total_inspected }}</div>
       <div class="metric-sub cyan"><i class="fa-solid fa-gauge"></i> All time submissions</div>
     </div>
     <div class="metric-tile" style="border-left:4px solid var(--status-pass);">
       <div class="metric-top"><span class="metric-label">Non-Defective</span><div class="metric-icon-wrap" style="color:var(--status-pass);background:rgba(0,255,170,0.12);"><i class="fa-solid fa-circle-check"></i></div></div>
       <div class="metric-value" style="color:var(--status-pass);">{{ non_defective_count }}</div>
-      <div class="metric-sub good"><i class="fa-solid fa-check-double"></i> Passed inspections</div>
+      <div class="metric-sub good"><i class="fa-solid fa-check-double"></i> Passed ML inspection</div>
     </div>
     <div class="metric-tile" style="border-left:4px solid var(--status-defect);">
       <div class="metric-top"><span class="metric-label">Defective</span><div class="metric-icon-wrap" style="color:var(--status-defect);background:rgba(255,0,85,0.12);"><i class="fa-solid fa-triangle-exclamation"></i></div></div>
       <div class="metric-value" style="color:var(--status-defect);">{{ defective_count }}</div>
-      <div class="metric-sub danger"><i class="fa-solid fa-xmark"></i> Flagged for rejection</div>
+      <div class="metric-sub danger"><i class="fa-solid fa-xmark"></i> Flagged by ML</div>
     </div>
-    <div class="metric-tile" style="border-left:4px solid #ffaa00;">
-      <div class="metric-top"><span class="metric-label">Pending Review</span><div class="metric-icon-wrap" style="color:#ffaa00;background:rgba(255,170,0,0.12);"><i class="fa-solid fa-clock"></i></div></div>
-      <div class="metric-value" style="color:#ffaa00;">{{ pending_count }}</div>
-      <div class="metric-sub" style="color:#ffaa00;"><i class="fa-solid fa-hourglass-half"></i> Awaiting inspector</div>
+    <div class="metric-tile" style="border-left:4px solid #a855f7;">
+      <div class="metric-top"><span class="metric-label">Avg ML Confidence</span><div class="metric-icon-wrap" style="color:#a855f7;background:rgba(168,85,247,0.12);"><i class="fa-solid fa-brain"></i></div></div>
+      <div class="metric-value" style="color:#c084fc;">{{ avg_confidence_pct }}%</div>
+      <div class="metric-sub" style="color:#c084fc;"><i class="fa-solid fa-bolt"></i> Automated prediction</div>
     </div>
   </div>
   <div class="cyber-card">
     <div class="card-header-hud">
-      <div class="card-title-hud"><i class="fa-solid fa-table-list"></i> FULL INSPECTION LOG</div>
+      <div class="card-title-hud"><i class="fa-solid fa-table-list"></i> FULL ML INSPECTION LOG</div>
       <span class="card-tag">{{ total_inspected }} RECORDS</span>
     </div>
     {% if results %}
     <div class="table-responsive" style="margin-top:0.5rem;">
       <table class="cyber-table">
         <thead>
-          <tr><th>#ID</th><th>Product Name</th><th>Batch ID</th><th>Defect Type</th><th>Verdict</th><th>Date</th><th>Action</th></tr>
+          <tr><th>#ID</th><th>Image</th><th>Product Name</th><th>Batch ID</th><th>ML Verdict</th><th>Confidence</th><th>Time (ms)</th><th>Date</th><th>Action</th></tr>
         </thead>
         <tbody>
           {% for result in results %}
           <tr>
             <td><strong>#{{ result.id }}</strong></td>
+            <td>
+              {% if result.product_image.image %}
+                <img src="{{ result.product_image.image.url }}" alt="Product" style="width:42px;height:42px;object-fit:cover;border-radius:4px;border:1px solid var(--border-subtle);">
+              {% else %}--{% endif %}
+            </td>
             <td>{{ result.product_image.product_name|default:"--" }}</td>
             <td style="font-family:var(--font-data);font-size:0.82rem;color:var(--text-muted);">{{ result.product_image.batch_id|default:"--" }}</td>
-            <td>{% if result.defect_type %}<span style="color:var(--status-defect);">{{ result.defect_type.name }}</span>{% else %}<span style="color:var(--text-muted);">--</span>{% endif %}</td>
             <td>
               {% if result.verdict == 'Defective' %}<span class="badge-hud badge-defect"><i class="fa-solid fa-xmark"></i> DEFECTIVE</span>
-              {% elif result.verdict == 'Non-Defective' %}<span class="badge-hud badge-pass"><i class="fa-solid fa-check"></i> PASSED</span>
+              {% elif result.verdict == 'Non-Defective' %}<span class="badge-hud badge-pass"><i class="fa-solid fa-check"></i> NON-DEFECTIVE</span>
               {% else %}<span class="badge-hud badge-purple"><i class="fa-solid fa-clock"></i> PENDING</span>{% endif %}
+            </td>
+            <td style="font-family:var(--font-data);font-weight:700;color:var(--cyan-primary);">
+              {% if result.confidence_score > 0 %}{{ result.confidence_percent }}%{% else %}--{% endif %}
+            </td>
+            <td style="font-family:var(--font-data);font-size:0.82rem;color:var(--text-muted);">
+              {% if result.processing_time_ms %}{{ result.processing_time_ms }} ms{% else %}--{% endif %}
             </td>
             <td style="font-family:var(--font-data);font-size:0.82rem;color:var(--text-muted);">{{ result.inspected_date|date:"Y-m-d H:i" }}</td>
             <td><a href="/result-detail/{{ result.id }}/" class="cyber-btn cyber-btn-outline" style="padding:0.3rem 0.7rem;font-size:0.7rem;"><i class="fa-solid fa-eye"></i> Detail</a></td>
@@ -66,8 +76,8 @@
     <div style="text-align:center;padding:3rem 1rem;">
       <div style="font-size:3rem;color:var(--border-cyan);margin-bottom:1rem;"><i class="fa-solid fa-inbox"></i></div>
       <div style="font-family:var(--font-hud);font-size:1rem;color:var(--text-muted);">NO INSPECTION RECORDS FOUND</div>
-      <div style="font-size:0.88rem;color:var(--text-muted);margin-top:0.4rem;margin-bottom:1.5rem;">Submit your first product image to begin.</div>
-      <a href="/upload-image/" class="cyber-btn cyber-btn-cyan"><i class="fa-solid fa-upload"></i> Submit First Image</a>
+      <div style="font-size:0.88rem;color:var(--text-muted);margin-top:0.4rem;margin-bottom:1.5rem;">Upload your first product image to run ML defect detection.</div>
+      <a href="/upload-image/" class="cyber-btn cyber-btn-cyan"><i class="fa-solid fa-upload"></i> Upload First Image</a>
     </div>
     {% endif %}
   </div>

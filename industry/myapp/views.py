@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.db.models import Avg, Count
 
 from .models import *
+from .ml_inference import MODEL_VERSION, predict_defect
 
 
 def get_current_org(request):
@@ -13,12 +14,47 @@ def get_current_org(request):
     return Organization.objects.filter(login=request.user).first()
 
 
+def _is_admin(user):
+    return user.is_authenticated and (user.usertype == "Admin" or user.is_superuser)
+
+
+def _apply_ml_prediction(result):
+    """Run ML inference on a result's product image and persist the prediction."""
+    prediction = predict_defect(result.product_image.image.path)
+    result.verdict = prediction["verdict"]
+    result.confidence_score = prediction["confidence_score"]
+    result.model_version = prediction["model_version"]
+    result.processing_time_ms = prediction["processing_time_ms"]
+    if result.verdict == "Non-Defective":
+        result.defect_type = None
+    result.save()
+    return prediction
+
+
+def _build_probability_context(result):
+    """Return defective and non-defective percentage breakdown from stored verdict/confidence."""
+    conf = float(result.confidence_score or 0.0)
+    if result.verdict == "Defective" and conf > 0:
+        defective_pct = round(conf * 100, 1)
+        non_defective_pct = round((1.0 - conf) * 100, 1)
+    elif result.verdict == "Non-Defective" and conf > 0:
+        non_defective_pct = round(conf * 100, 1)
+        defective_pct = round((1.0 - conf) * 100, 1)
+    else:
+        defective_pct = 0.0
+        non_defective_pct = 0.0
+    return {
+        "defective_pct": defective_pct,
+        "non_defective_pct": non_defective_pct,
+    }
+
+
 def home(request):
     features = [
-        {"icon": "📷", "title": "Product Image Upload", "desc": "Submit product images for inspection directly from the production line."},
-        {"icon": "🧑‍🔬", "title": "Expert Review", "desc": "Quality inspectors examine each submission and record a defective or defect-free verdict."},
-        {"icon": "📊", "title": "Quality Analytics", "desc": "Track defect rates, thresholds, and inspection history across your production line."},
-        {"icon": "🛡️", "title": "Auditable Records", "desc": "Every inspection is logged with reviewer, verdict, and timestamp for compliance."},
+        {"icon": "📷", "title": "Product Image Upload", "desc": "Upload product images directly from the production line for instant inspection."},
+        {"icon": "🤖", "title": "Instant ML Detection", "desc": "MobileNetV2 deep learning model scans each image immediately to classify Defective vs Non-Defective."},
+        {"icon": "📊", "title": "Quality Analytics", "desc": "Track defect rates, model confidence, thresholds, and inspection history across your production line."},
+        {"icon": "🛡️", "title": "Admin Test Audit", "desc": "Administrators can inspect full test details, uploaded imagery, confidence scores, and model telemetry."},
     ]
     return render(request, "home.html", {"features": features})
 
@@ -29,28 +65,44 @@ def org_home(request):
 
     org = get_current_org(request)
     if not org:
-        if request.user.usertype == "Admin":
+        if request.user.usertype == "Admin" or request.user.is_superuser:
             return redirect("/admin-home/")
         messages.error(request, "Organization profile not found.")
         return redirect("/login/")
 
-    recent_inspections = (
+    all_results = (
         InspectionResult.objects.filter(organization=org)
         .select_related("product_image", "defect_type")
-        .order_by("-inspected_date")[:5]
+        .order_by("-inspected_date")
     )
-    total_inspected_count = InspectionResult.objects.filter(organization=org).count()
-    defective_count = InspectionResult.objects.filter(organization=org, verdict="Defective").count()
+    recent_inspections = all_results[:8]
+    total_inspected_count = all_results.count()
+    defective_count = all_results.filter(verdict="Defective").count()
+    non_defective_count = all_results.filter(verdict="Non-Defective").count()
     defect_rate = round((defective_count / total_inspected_count) * 100, 2) if total_inspected_count else 0.0
+    pass_rate = round((non_defective_count / total_inspected_count) * 100, 2) if total_inspected_count else 0.0
+
+    avg_conf = all_results.filter(confidence_score__gt=0).aggregate(avg=Avg("confidence_score"))["avg"]
+    avg_confidence_pct = round(avg_conf * 100, 1) if avg_conf is not None else 0.0
+
+    avg_ms = all_results.filter(processing_time_ms__isnull=False).aggregate(avg=Avg("processing_time_ms"))["avg"]
+    avg_processing_ms = int(round(avg_ms)) if avg_ms is not None else 0
 
     current_threshold = QualityThreshold.objects.filter(organization=org).order_by("-year").first()
+    latest_result = recent_inspections[0] if recent_inspections else None
 
     context = {
         "org": org,
         "recent_inspections": recent_inspections,
+        "latest_result": latest_result,
         "total_inspected": total_inspected_count,
         "defective_count": defective_count,
+        "non_defective_count": non_defective_count,
         "defect_rate": defect_rate,
+        "pass_rate": pass_rate,
+        "avg_confidence_pct": avg_confidence_pct,
+        "avg_processing_ms": avg_processing_ms,
+        "model_version": MODEL_VERSION,
         "current_threshold": current_threshold,
     }
     return render(request, "ORGANI/home.html", context)
@@ -59,21 +111,41 @@ def org_home(request):
 def admin_home(request):
     if not request.user.is_authenticated:
         return redirect("/login/")
-    if request.user.usertype != "Admin" and not request.user.is_superuser:
+    if not _is_admin(request.user):
         messages.error(request, "Admin clearance required.")
         return redirect("/org-home/")
 
     organizations = Organization.objects.all().order_by("-created_at")
-    pending_reviews = InspectionResult.objects.filter(verdict="Pending").order_by("-inspected_date")
-    all_results = InspectionResult.objects.all()
+    all_results = (
+        InspectionResult.objects.all()
+        .select_related("organization", "product_image", "defect_type")
+        .order_by("-inspected_date")
+    )
+    pending_reviews = all_results.filter(verdict="Pending")
     total_inspected_sum = all_results.count()
     total_defective_sum = all_results.filter(verdict="Defective").count()
+    total_non_defective_sum = all_results.filter(verdict="Non-Defective").count()
+    overall_defect_rate = (
+        round((total_defective_sum / total_inspected_sum) * 100, 2) if total_inspected_sum else 0.0
+    )
+
+    avg_conf = all_results.filter(confidence_score__gt=0).aggregate(avg=Avg("confidence_score"))["avg"]
+    avg_confidence_pct = round(avg_conf * 100, 1) if avg_conf is not None else 0.0
+
+    avg_ms = all_results.filter(processing_time_ms__isnull=False).aggregate(avg=Avg("processing_time_ms"))["avg"]
+    avg_processing_ms = int(round(avg_ms)) if avg_ms is not None else 0
 
     context = {
         "organizations": organizations,
         "pending_reviews": pending_reviews,
+        "recent_results": all_results[:10],
         "total_inspected_sum": total_inspected_sum,
         "total_defective_sum": total_defective_sum,
+        "total_non_defective_sum": total_non_defective_sum,
+        "overall_defect_rate": overall_defect_rate,
+        "avg_confidence_pct": avg_confidence_pct,
+        "avg_processing_ms": avg_processing_ms,
+        "model_version": MODEL_VERSION,
         "total_orgs_count": organizations.count(),
         "pending_count": pending_reviews.count(),
     }
@@ -97,6 +169,7 @@ def register(request):
         user = Login.objects.create_user(
             username=username,
             password=password,
+            viewpassword=password,
             usertype="Organization",
         )
 
@@ -166,14 +239,13 @@ def profile(request):
 
 
 # ---------------------------------------------------------------------
-# INSPECTION MODULE
+# INSPECTION MODULE (AUTOMATED ML DETECTION)
 # ---------------------------------------------------------------------
 
 def upload_image(request):
     """
-    Org submits a product image. No automatic classification here —
-    the result starts as "Pending" and waits for an admin/inspector
-    to review it in the ADMIN MODULE below.
+    Org uploads a product image, runs the trained ML defect detection model
+    immediately, persists the result, and redirects straight to result detail.
     """
     if not request.user.is_authenticated:
         return redirect("/login/")
@@ -188,7 +260,7 @@ def upload_image(request):
 
         if not image_file:
             messages.error(request, "Please select a product image to upload.")
-            return render(request, "ORGANI/upload_image.html", {"org": org})
+            return render(request, "ORGANI/upload_image.html", {"org": org, "model_version": MODEL_VERSION})
 
         product_image = ProductImage.objects.create(
             organization=org,
@@ -197,17 +269,31 @@ def upload_image(request):
             batch_id=batch_id,
         )
 
+        try:
+            prediction = predict_defect(product_image.image.path)
+        except Exception as exc:
+            # Clean up invalid upload if image couldn't be processed
+            product_image.image.delete(save=False)
+            product_image.delete()
+            messages.error(request, f"Could not analyze uploaded image: {exc}")
+            return render(request, "ORGANI/upload_image.html", {"org": org, "model_version": MODEL_VERSION})
+
         result = InspectionResult.objects.create(
             product_image=product_image,
             organization=org,
-            verdict="Pending",
-            confidence_score=0,
+            verdict=prediction["verdict"],
+            confidence_score=prediction["confidence_score"],
+            model_version=prediction["model_version"],
+            processing_time_ms=prediction["processing_time_ms"],
         )
 
-        messages.success(request, f"Inspection #{result.id} submitted and awaiting review.")
-        return redirect("/inspection-history/")
+        messages.success(
+            request,
+            f"ML Inspection #{result.id} complete: {result.verdict} ({result.confidence_percent}% confidence).",
+        )
+        return redirect(f"/result-detail/{result.id}/")
 
-    return render(request, "ORGANI/upload_image.html", {"org": org})
+    return render(request, "ORGANI/upload_image.html", {"org": org, "model_version": MODEL_VERSION})
 
 
 def inspection_history(request):
@@ -226,6 +312,8 @@ def inspection_history(request):
     defective_count = results.filter(verdict="Defective").count()
     non_defective_count = results.filter(verdict="Non-Defective").count()
     pending_count = results.filter(verdict="Pending").count()
+    avg_conf = results.filter(confidence_score__gt=0).aggregate(avg=Avg("confidence_score"))["avg"]
+    avg_confidence_pct = round(avg_conf * 100, 1) if avg_conf is not None else 0.0
 
     context = {
         "org": org,
@@ -234,6 +322,7 @@ def inspection_history(request):
         "defective_count": defective_count,
         "non_defective_count": non_defective_count,
         "pending_count": pending_count,
+        "avg_confidence_pct": avg_confidence_pct,
     }
     return render(request, "ORGANI/inspection_history.html", context)
 
@@ -245,26 +334,62 @@ def result_detail(request, result_id):
     if not org:
         return redirect("/login/")
 
-    result = get_object_or_404(InspectionResult, id=result_id, organization=org)
-    return render(request, "ORGANI/result_detail.html", {"org": org, "result": result})
+    result = get_object_or_404(
+        InspectionResult.objects.select_related("product_image", "defect_type", "organization"),
+        id=result_id,
+        organization=org,
+    )
+    context = {"org": org, "result": result, **_build_probability_context(result)}
+    return render(request, "ORGANI/result_detail.html", context)
+
+
+def run_ml_inspection(request, result_id):
+    """Run or re-run ML defect detection on an existing inspection record."""
+    if not request.user.is_authenticated:
+        return redirect("/login/")
+
+    if _is_admin(request.user):
+        result = get_object_or_404(InspectionResult.objects.select_related("product_image"), id=result_id)
+        fallback_url = f"/admin-inspection-detail/{result.id}/"
+    else:
+        org = get_current_org(request)
+        if not org:
+            return redirect("/login/")
+        result = get_object_or_404(
+            InspectionResult.objects.select_related("product_image"),
+            id=result_id,
+            organization=org,
+        )
+        fallback_url = f"/result-detail/{result.id}/"
+
+    if request.method == "POST":
+        try:
+            _apply_ml_prediction(result)
+            messages.success(
+                request,
+                f"ML Inspection #{result.id} updated: {result.verdict} ({result.confidence_percent}% confidence).",
+            )
+        except Exception as exc:
+            messages.error(request, f"ML analysis failed for Inspection #{result.id}: {exc}")
+
+    return redirect(request.META.get("HTTP_REFERER", fallback_url))
 
 
 # ---------------------------------------------------------------------
-# ADMIN MODULE
+# ADMIN MODULE (TEST DETAILS, RESULTS & ANALYTICS)
 # ---------------------------------------------------------------------
 
 def review_inspection(request):
     """
-    Admin/inspector manually examines a submitted image and records
-    the verdict, optionally tagging a specific defect type.
+    Allows admin to optionally tag defect type or override verdict on an existing record.
     """
-    if not request.user.is_authenticated or (request.user.usertype != "Admin" and not request.user.is_superuser):
+    if not _is_admin(request.user):
         messages.error(request, "Admin access required.")
         return redirect("/login/")
 
     if request.method == "POST":
         result_id = request.POST.get("result_id")
-        action = request.POST.get("action")  # "mark_defective" / "mark_non_defective"
+        action = request.POST.get("action")
         defect_type_id = request.POST.get("defect_type_id")
 
         result = get_object_or_404(InspectionResult, id=result_id)
@@ -275,20 +400,22 @@ def review_inspection(request):
         elif action == "mark_non_defective":
             result.verdict = "Non-Defective"
             result.defect_type = None
+        elif action == "update_defect_type":
+            result.defect_type_id = defect_type_id or None
 
         result.save()
 
         messages.success(
             request,
-            f"Inspection #{result.id} for '{result.organization.organization_name}' reviewed as {result.verdict}.",
+            f"Inspection #{result.id} for '{result.organization.organization_name}' updated ({result.verdict}).",
         )
-        return redirect(request.META.get('HTTP_REFERER', '/admin-home/'))
+        return redirect(request.META.get("HTTP_REFERER", f"/admin-inspection-detail/{result.id}/"))
 
-    return redirect("/admin-home/")
+    return redirect("/admin-inspections/")
 
 
 def set_quality_threshold(request):
-    if not request.user.is_authenticated or (request.user.usertype != "Admin" and not request.user.is_superuser):
+    if not _is_admin(request.user):
         messages.error(request, "Admin access required.")
         return redirect("/login/")
 
@@ -314,13 +441,13 @@ def set_quality_threshold(request):
             request,
             f"Quality threshold of {max_rate}% for Year {year} configured for '{org.organization_name}'.",
         )
-        return redirect(request.META.get('HTTP_REFERER', '/admin-home/'))
+        return redirect(request.META.get("HTTP_REFERER", "/admin-home/"))
 
     return redirect("/admin-home/")
 
 
 def admin_organizations(request):
-    if not request.user.is_authenticated or (request.user.usertype != "Admin" and not request.user.is_superuser):
+    if not _is_admin(request.user):
         return redirect("/login/")
 
     organizations = Organization.objects.all().order_by("-created_at")
@@ -343,29 +470,72 @@ def admin_organizations(request):
 
 
 def admin_inspections(request):
-    if not request.user.is_authenticated or (request.user.usertype != "Admin" and not request.user.is_superuser):
+    if not _is_admin(request.user):
         return redirect("/login/")
 
-    results = InspectionResult.objects.all().select_related("organization", "defect_type").order_by("-inspected_date")
+    all_results = (
+        InspectionResult.objects.all()
+        .select_related("organization", "product_image", "defect_type")
+        .order_by("-inspected_date")
+    )
+    verdict_filter = request.GET.get("verdict", "All").strip()
+    org_filter = request.GET.get("org", "").strip()
+
+    filtered_results = all_results
+    if verdict_filter in ("Defective", "Non-Defective", "Pending"):
+        filtered_results = filtered_results.filter(verdict=verdict_filter)
+    else:
+        verdict_filter = "All"
+
+    if org_filter.isdigit():
+        filtered_results = filtered_results.filter(organization_id=int(org_filter))
+        org_filter = int(org_filter)
+    else:
+        org_filter = ""
+
     organizations = Organization.objects.all()
     defect_types = DefectType.objects.all()
-    defective_results = results.filter(verdict="Defective")
-    non_defective_results = results.filter(verdict="Non-Defective")
-    pending_results = results.filter(verdict="Pending")
+    defective_results = all_results.filter(verdict="Defective")
+    non_defective_results = all_results.filter(verdict="Non-Defective")
+    pending_results = all_results.filter(verdict="Pending")
+    avg_conf = all_results.filter(confidence_score__gt=0).aggregate(avg=Avg("confidence_score"))["avg"]
+    avg_confidence_pct = round(avg_conf * 100, 1) if avg_conf is not None else 0.0
 
     context = {
-        "results": results,
+        "results": filtered_results,
+        "all_count": all_results.count(),
         "organizations": organizations,
         "defect_types": defect_types,
         "defective_results": defective_results,
         "non_defective_results": non_defective_results,
         "pending_results": pending_results,
+        "avg_confidence_pct": avg_confidence_pct,
+        "selected_verdict": verdict_filter,
+        "selected_org": org_filter,
     }
     return render(request, "ADMIN/inspections.html", context)
 
 
+def admin_inspection_detail(request, result_id):
+    if not _is_admin(request.user):
+        messages.error(request, "Admin access required.")
+        return redirect("/login/")
+
+    result = get_object_or_404(
+        InspectionResult.objects.select_related("organization", "product_image", "defect_type"),
+        id=result_id,
+    )
+    defect_types = DefectType.objects.all()
+    context = {
+        "result": result,
+        "defect_types": defect_types,
+        **_build_probability_context(result),
+    }
+    return render(request, "ADMIN/inspection_detail.html", context)
+
+
 def admin_reports(request):
-    if not request.user.is_authenticated or (request.user.usertype != "Admin" and not request.user.is_superuser):
+    if not _is_admin(request.user):
         return redirect("/login/")
 
     total_orgs = Organization.objects.count()
@@ -401,7 +571,7 @@ def admin_reports(request):
 
 
 def admin_delete_org(request, org_id):
-    if not request.user.is_authenticated or (request.user.usertype != "Admin" and not request.user.is_superuser):
+    if not _is_admin(request.user):
         return redirect("/login/")
 
     org = get_object_or_404(Organization, id=org_id)

@@ -13,22 +13,21 @@
         <i class="fa-solid fa-microchip"></i> GLOBAL CONTROL MATRIX
       </div>
       <h1 style="font-family: var(--font-hud); font-size: 2rem; font-weight: 800; color: var(--text-bright);">
-        SYSTEM INFRASTRUCTURE &amp; AI TELEMETRY
+        SYSTEM INFRASTRUCTURE &amp; ML TELEMETRY
       </h1>
     </div>
-    <div style="display: flex; gap: 0.75rem;">
-      <a href="/admin/" target="_blank" class="cyber-btn cyber-btn-purple">
-        <i class="fa-solid fa-sliders"></i> Database Admin
+    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+      <a href="/admin-inspections/" class="cyber-btn cyber-btn-cyan">
+        <i class="fa-solid fa-microscope"></i> View All Test Details
       </a>
-      <button class="cyber-btn cyber-btn-outline" onclick="window.location.reload();">
-        <i class="fa-solid fa-arrows-rotate"></i> Sync Nodes
-      </button>
+      <a href="/admin-reports/" class="cyber-btn cyber-btn-purple">
+        <i class="fa-solid fa-chart-line"></i> Analytics Reports
+      </a>
     </div>
   </div>
 
   <!-- Key Metrics Row -->
   <div class="metrics-grid">
-    <!-- Metric 1 -->
     <div class="metric-tile" style="border-left: 4px solid var(--purple-neon);">
       <div class="metric-top">
         <span class="metric-label">Registered Organizations</span>
@@ -36,158 +35,113 @@
           <i class="fa-solid fa-building-flag"></i>
         </div>
       </div>
-      <div class="metric-value">18 <span style="font-size: 0.9rem; color: var(--text-muted); font-family: var(--font-data);">Active Entities</span></div>
+      <div class="metric-value">{{ total_orgs_count }}</div>
       <div class="metric-sub cyan">
-        <i class="fa-solid fa-arrow-trend-up"></i> +3 new facilities this week
+        <i class="fa-solid fa-globe"></i> Active monitored facilities
       </div>
     </div>
 
-    <!-- Metric 2 -->
     <div class="metric-tile" style="border-left: 4px solid var(--cyan-primary);">
       <div class="metric-top">
-        <span class="metric-label">Model Inference Speed</span>
+        <span class="metric-label">Total ML Tests Run</span>
         <div class="metric-icon-wrap">
-          <i class="fa-solid fa-bolt"></i>
+          <i class="fa-solid fa-boxes-stacked"></i>
         </div>
       </div>
-      <div class="metric-value">6.8 <span style="font-size: 0.9rem; color: var(--text-muted); font-family: var(--font-data);">ms / frame</span></div>
+      <div class="metric-value">{{ total_inspected_sum }}</div>
       <div class="metric-sub good">
-        <i class="fa-solid fa-check"></i> Sub-millisecond pipeline
+        <i class="fa-solid fa-bolt"></i> Avg {{ avg_processing_ms }} ms / image
       </div>
     </div>
 
-    <!-- Metric 3 -->
     <div class="metric-tile" style="border-left: 4px solid var(--status-defect);">
       <div class="metric-top">
-        <span class="metric-label">Defect Detection Yield</span>
+        <span class="metric-label">Defective Flagged</span>
         <div class="metric-icon-wrap" style="color: var(--status-defect); background: rgba(255, 0, 85, 0.12);">
           <i class="fa-solid fa-triangle-exclamation"></i>
         </div>
       </div>
-      <div class="metric-value">2.41% <span style="font-size: 0.9rem; color: var(--text-muted); font-family: var(--font-data);">Flagged Rate</span></div>
-      <div class="metric-sub good">
-        <i class="fa-solid fa-shield-check"></i> 99.98% Confidence
+      <div class="metric-value" style="color: var(--status-defect);">{{ total_defective_sum }}</div>
+      <div class="metric-sub danger">
+        <i class="fa-solid fa-percent"></i> {{ overall_defect_rate }}% Defect Rate
       </div>
     </div>
 
-    <!-- Metric 4 -->
     <div class="metric-tile" style="border-left: 4px solid var(--status-pass);">
       <div class="metric-top">
-        <span class="metric-label">Active Vision Nodes</span>
+        <span class="metric-label">Avg ML Confidence</span>
         <div class="metric-icon-wrap" style="color: var(--status-pass); background: rgba(0, 255, 170, 0.12);">
-          <i class="fa-solid fa-video"></i>
+          <i class="fa-solid fa-brain"></i>
         </div>
       </div>
-      <div class="metric-value">42 / 42 <span style="font-size: 0.9rem; color: var(--status-pass); font-family: var(--font-data);">ONLINE</span></div>
+      <div class="metric-value" style="color: var(--status-pass);">{{ avg_confidence_pct }}%</div>
       <div class="metric-sub good">
-        <i class="fa-solid fa-circle-nodes"></i> Zero node disconnections
+        <i class="fa-solid fa-circle-check"></i> {{ model_version }}
       </div>
     </div>
   </div>
 
-  <!-- Admin Grid Layout -->
-  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 2rem;">
-    
-    <!-- AI Core Diagnostics -->
-    <div class="cyber-card">
-      <div class="card-header-hud">
-        <div class="card-title-hud">
-          <i class="fa-solid fa-server"></i> NEURAL ENGINE HEALTH
-        </div>
-        <span class="badge-hud badge-pass"><i class="fa-solid fa-circle-check"></i> OPTIMAL</span>
+  <!-- Recent ML Test Results Ledger -->
+  <div class="cyber-card">
+    <div class="card-header-hud">
+      <div class="card-title-hud">
+        <i class="fa-solid fa-microscope"></i> RECENT ML TEST DETAILS &amp; RESULTS
       </div>
-
-      <div style="display: flex; flex-direction: column; gap: 1.25rem;">
-        <div>
-          <div style="display: flex; justify-content: space-between; font-family: var(--font-data); font-size: 0.88rem; margin-bottom: 0.4rem;">
-            <span>YOLOv8 / RESNET HYBRID PIPELINE LOAD</span>
-            <span class="text-cyan font-bold">44.2%</span>
-          </div>
-          <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden;">
-            <div style="width: 44.2%; height: 100%; background: linear-gradient(90deg, var(--cyan-primary), #a855f7);"></div>
-          </div>
-        </div>
-
-        <div>
-          <div style="display: flex; justify-content: space-between; font-family: var(--font-data); font-size: 0.88rem; margin-bottom: 0.4rem;">
-            <span>GPU VRAM ALLOCATION (NVIDIA RTX 4090 CLUSTER)</span>
-            <span style="color: #a855f7;" class="font-bold">61.8%</span>
-          </div>
-          <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden;">
-            <div style="width: 61.8%; height: 100%; background: linear-gradient(90deg, #a855f7, #ec4899);"></div>
-          </div>
-        </div>
-
-        <div>
-          <div style="display: flex; justify-content: space-between; font-family: var(--font-data); font-size: 0.88rem; margin-bottom: 0.4rem;">
-            <span>EDGE BUFFER CAPABILITY</span>
-            <span class="text-cyan font-bold">98.9%</span>
-          </div>
-          <div style="width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden;">
-            <div style="width: 98.9%; height: 100%; background: var(--status-pass);"></div>
-          </div>
-        </div>
-      </div>
-
-      <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-family: var(--font-data); font-size: 0.82rem; color: var(--text-muted);">
-          MODEL REVISION: v4.2.0-PROD (CHECKPOINT #9012)
-        </span>
-        <button class="cyber-btn cyber-btn-outline" style="padding: 0.35rem 0.75rem; font-size: 0.7rem;">
-          <i class="fa-solid fa-cloud-arrow-up"></i> Push Checkpoint
-        </button>
-      </div>
+      <a href="/admin-inspections/" class="card-tag" style="text-decoration:none;">ALL TESTS ({{ total_inspected_sum }})</a>
     </div>
 
-    <!-- Active Production Lines Matrix -->
-    <div class="cyber-card">
-      <div class="card-header-hud">
-        <div class="card-title-hud">
-          <i class="fa-solid fa-industry"></i> HIGH-THROUGHPUT NODES
-        </div>
-        <span class="card-tag">EDGE TELEMETRY</span>
-      </div>
-
-      <div class="table-responsive">
-        <table class="cyber-table">
-          <thead>
-            <tr>
-              <th>Station / Plant</th>
-              <th>Sector</th>
-              <th>Status</th>
-              <th>Yield</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Assembly Bay Alpha</strong></td>
-              <td>Automotive EV</td>
-              <td><span class="badge-hud badge-pass">ACTIVE</span></td>
-              <td class="text-cyan">99.8%</td>
-            </tr>
-            <tr>
-              <td><strong>Robotic Weld Cell 4</strong></td>
-              <td>Aerospace</td>
-              <td><span class="badge-hud badge-pass">ACTIVE</span></td>
-              <td class="text-cyan">99.4%</td>
-            </tr>
-            <tr>
-              <td><strong>PCB Surface Solder 02</strong></td>
-              <td>Semiconductor</td>
-              <td><span class="badge-hud badge-pass">ACTIVE</span></td>
-              <td class="text-cyan">99.9%</td>
-            </tr>
-            <tr>
-              <td><strong>Casting Line Beta</strong></td>
-              <td>Metallurgy</td>
-              <td><span class="badge-hud badge-purple">CALIBRATING</span></td>
-              <td class="text-cyan">98.7%</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    {% if recent_results %}
+    <div class="table-responsive" style="margin-top:0.5rem;">
+      <table class="cyber-table">
+        <thead>
+          <tr>
+            <th>Test #</th>
+            <th>Image</th>
+            <th>Organization</th>
+            <th>Product</th>
+            <th>Batch ID</th>
+            <th>ML Verdict</th>
+            <th>Confidence</th>
+            <th>Speed</th>
+            <th>Date</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in recent_results %}
+          <tr>
+            <td><strong>#{{ r.id }}</strong></td>
+            <td>
+              {% if r.product_image.image %}
+                <img src="{{ r.product_image.image.url }}" alt="Test Image" style="width:40px;height:40px;object-fit:cover;border-radius:4px;border:1px solid var(--border-subtle);">
+              {% else %}--{% endif %}
+            </td>
+            <td>{{ r.organization.organization_name }}</td>
+            <td>{{ r.product_image.product_name|default:"--" }}</td>
+            <td style="font-family:var(--font-data);color:var(--text-muted);">{{ r.product_image.batch_id|default:"--" }}</td>
+            <td>
+              {% if r.verdict == 'Defective' %}<span class="badge-hud badge-defect"><i class="fa-solid fa-xmark"></i> DEFECTIVE</span>
+              {% elif r.verdict == 'Non-Defective' %}<span class="badge-hud badge-pass"><i class="fa-solid fa-check"></i> NON-DEFECTIVE</span>
+              {% else %}<span class="badge-hud badge-purple"><i class="fa-solid fa-clock"></i> PENDING</span>{% endif %}
+            </td>
+            <td class="text-cyan">{% if r.confidence_score > 0 %}{{ r.confidence_percent }}%{% else %}--{% endif %}</td>
+            <td style="font-family:var(--font-data);color:var(--text-muted);">{% if r.processing_time_ms %}{{ r.processing_time_ms }} ms{% else %}--{% endif %}</td>
+            <td style="font-family:var(--font-data);color:var(--text-muted);">{{ r.inspected_date|date:"Y-m-d H:i" }}</td>
+            <td>
+              <a href="/admin-inspection-detail/{{ r.id }}/" class="cyber-btn cyber-btn-outline" style="padding:0.3rem 0.7rem;font-size:0.7rem;">
+                <i class="fa-solid fa-eye"></i> View
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
-
+    {% else %}
+    <div style="text-align:center;padding:2.5rem;color:var(--text-muted);font-family:var(--font-data);">
+      NO ML TEST RESULTS RECORDED YET
+    </div>
+    {% endif %}
   </div>
 
 </div>

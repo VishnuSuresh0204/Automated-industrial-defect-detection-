@@ -1,0 +1,151 @@
+{% extends 'ADMIN/admin_base.html' %}
+{% load static %}
+{% block title %}TEST #{{ result.id }} DETAILS // NEXUS-QC Admin Audit{% endblock %}
+{% block content %}
+<div style="display:flex;flex-direction:column;gap:2.5rem;">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <div class="badge-hud {% if result.verdict == 'Defective' %}badge-defect{% elif result.verdict == 'Non-Defective' %}badge-pass{% else %}badge-purple{% endif %}" style="margin-bottom:0.5rem;">
+        TEST AUDIT #{{ result.id }} // {{ result.verdict|upper }}
+      </div>
+      <h1 style="font-family:var(--font-hud);font-size:2rem;font-weight:800;color:var(--text-bright);">INSPECTION TEST DETAILS &amp; ML RESULT</h1>
+    </div>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+      <form method="post" action="/run-ml-inspection/{{ result.id }}/" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="cyber-btn cyber-btn-cyan">
+          <i class="fa-solid fa-bolt"></i> {% if result.verdict == 'Pending' %}Run ML Detection{% else %}Re-run ML Detection{% endif %}
+        </button>
+      </form>
+      <a href="/admin-inspections/" class="cyber-btn cyber-btn-outline"><i class="fa-solid fa-arrow-left"></i> All Tests</a>
+    </div>
+  </div>
+
+  <!-- Verdict Banner -->
+  <div class="cyber-card" style="border-left:4px solid {% if result.verdict == 'Defective' %}var(--status-defect){% elif result.verdict == 'Non-Defective' %}var(--status-pass){% else %}#ffaa00{% endif %};">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.5rem;">
+      <div>
+        <div style="font-family:var(--font-data);font-size:0.82rem;color:var(--text-muted);letter-spacing:0.08em;">ML PREDICTION VERDICT</div>
+        <div style="font-family:var(--font-hud);font-size:1.7rem;font-weight:800;color:{% if result.verdict == 'Defective' %}var(--status-defect){% elif result.verdict == 'Non-Defective' %}var(--status-pass){% else %}#ffaa00{% endif %};">
+          {{ result.verdict|upper }}
+        </div>
+      </div>
+      <div style="display:flex;gap:2.5rem;flex-wrap:wrap;">
+        <div>
+          <div style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);">CONFIDENCE SCORE</div>
+          <div style="font-family:var(--font-hud);font-size:1.4rem;font-weight:800;color:var(--cyan-primary);">
+            {% if result.confidence_score > 0 %}{{ result.confidence_percent }}%{% else %}--{% endif %}
+          </div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);">INFERENCE LATENCY</div>
+          <div style="font-family:var(--font-hud);font-size:1.4rem;font-weight:800;color:var(--text-bright);">
+            {% if result.processing_time_ms %}{{ result.processing_time_ms }} ms{% else %}--{% endif %}
+          </div>
+        </div>
+        <div>
+          <div style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);">MODEL VERSION</div>
+          <div style="font-family:var(--font-hud);font-size:1.1rem;font-weight:700;color:var(--purple-neon);">
+            {{ result.model_version|default:"Legacy / Manual" }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:2rem;">
+    <!-- Submitted Image -->
+    <div class="cyber-card">
+      <div class="card-header-hud">
+        <div class="card-title-hud"><i class="fa-solid fa-camera"></i> TEST PRODUCT IMAGE</div>
+        {% if result.verdict == 'Defective' %}<span class="badge-hud badge-defect">DEFECTIVE</span>
+        {% elif result.verdict == 'Non-Defective' %}<span class="badge-hud badge-pass">NON-DEFECTIVE</span>
+        {% else %}<span class="badge-hud badge-purple">PENDING</span>{% endif %}
+      </div>
+      <div style="position:relative;border-radius:var(--radius-sm);overflow:hidden;background:#030712;border:1px solid var(--border-subtle);margin-top:0.75rem;">
+        {% if result.product_image.image %}
+          <img src="{{ result.product_image.image.url }}" alt="Test Image" style="width:100%;max-height:400px;object-fit:contain;display:block;">
+        {% else %}
+          <div style="height:240px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);">
+            <i class="fa-solid fa-image" style="font-size:3rem;opacity:0.3;"></i>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Full Metadata & Probabilities -->
+    <div class="cyber-card">
+      <div class="card-header-hud">
+        <div class="card-title-hud"><i class="fa-solid fa-clipboard-list"></i> TEST &amp; ORGANIZATION DETAILS</div>
+        <span class="card-tag">TEST #{{ result.id }}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:0.85rem;margin-top:0.75rem;">
+        <div style="display:flex;justify-content:space-between;padding:0.7rem;background:rgba(168,85,247,0.06);border:1px solid rgba(168,85,247,0.2);border-radius:var(--radius-sm);">
+          <span style="font-family:var(--font-data);font-size:0.82rem;color:var(--text-muted);">ORGANIZATION</span>
+          <span style="font-weight:700;color:var(--text-bright);">{{ result.organization.organization_name }} ({{ result.organization.industry_type }})</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.7rem;background:rgba(0,243,255,0.04);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);">
+          <span style="font-family:var(--font-data);font-size:0.82rem;color:var(--text-muted);">ORG CONTACT</span>
+          <span style="font-family:var(--font-data);color:var(--text-main);">{{ result.organization.email }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.7rem;background:rgba(0,243,255,0.04);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);">
+          <span style="font-family:var(--font-data);font-size:0.82rem;color:var(--text-muted);">PRODUCT NAME</span>
+          <span style="font-weight:600;color:var(--text-bright);">{{ result.product_image.product_name|default:"Not specified" }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.7rem;background:rgba(0,243,255,0.04);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);">
+          <span style="font-family:var(--font-data);font-size:0.82rem;color:var(--text-muted);">BATCH ID</span>
+          <span style="font-family:var(--font-data);font-weight:600;color:var(--cyan-primary);">{{ result.product_image.batch_id|default:"Not specified" }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:0.7rem;background:rgba(0,243,255,0.04);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);">
+          <span style="font-family:var(--font-data);font-size:0.82rem;color:var(--text-muted);">UPLOADED / INSPECTED</span>
+          <span style="font-family:var(--font-data);color:var(--text-bright);">{{ result.inspected_date|date:"Y-m-d H:i:s" }}</span>
+        </div>
+
+        {% if result.confidence_score > 0 %}
+        <div style="padding:0.85rem;background:rgba(0,243,255,0.04);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);">
+          <div style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);letter-spacing:0.06em;margin-bottom:0.65rem;">ML CLASS PROBABILITIES</div>
+          <div style="margin-bottom:0.6rem;">
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-data);font-size:0.84rem;margin-bottom:0.25rem;">
+              <span style="color:var(--status-defect);">Defective</span>
+              <span style="color:var(--status-defect);font-weight:700;">{{ defective_pct }}%</span>
+            </div>
+            <div style="width:100%;height:7px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;">
+              <div style="width:{{ defective_pct }}%;height:100%;background:var(--status-defect);"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-data);font-size:0.84rem;margin-bottom:0.25rem;">
+              <span style="color:var(--status-pass);">Non-Defective</span>
+              <span style="color:var(--status-pass);font-weight:700;">{{ non_defective_pct }}%</span>
+            </div>
+            <div style="width:100%;height:7px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden;">
+              <div style="width:{{ non_defective_pct }}%;height:100%;background:var(--status-pass);"></div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if defect_types %}
+        <form method="post" action="/review-inspection/" style="padding:0.85rem;background:rgba(168,85,247,0.05);border:1px solid rgba(168,85,247,0.2);border-radius:var(--radius-sm);display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+          {% csrf_token %}
+          <input type="hidden" name="result_id" value="{{ result.id }}">
+          <input type="hidden" name="action" value="update_defect_type">
+          <div style="flex:1;min-width:180px;">
+            <label style="font-family:var(--font-data);font-size:0.75rem;color:var(--text-muted);display:block;margin-bottom:0.25rem;">OPTIONAL DEFECT CATEGORY TAG</label>
+            <select name="defect_type_id" class="cyber-input" style="padding:0.4rem 0.6rem;font-size:0.85rem;">
+              <option value="">-- Unspecified --</option>
+              {% for dt in defect_types %}
+              <option value="{{ dt.id }}" {% if result.defect_type_id == dt.id %}selected{% endif %}>{{ dt.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="cyber-btn cyber-btn-purple" style="padding:0.45rem 0.9rem;font-size:0.75rem;align-self:flex-end;">
+            <i class="fa-solid fa-tag"></i> Save Tag
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

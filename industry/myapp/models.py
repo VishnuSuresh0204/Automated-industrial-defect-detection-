@@ -69,6 +69,10 @@ class InspectionResult(models.Model):
     class Meta:
         ordering = ["-inspected_date"]
 
+    @property
+    def confidence_percent(self):
+        return round((self.confidence_score or 0.0) * 100, 1)
+
     def __str__(self):
         return f"{self.organization} - {self.verdict}"
 

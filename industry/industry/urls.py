@@ -21,6 +21,7 @@ urlpatterns = [
     path('upload-image/', views.upload_image),
     path('inspection-history/', views.inspection_history),
     path('result-detail/<int:result_id>/', views.result_detail),
+    path('run-ml-inspection/<int:result_id>/', views.run_ml_inspection),
 
     # Admin
     path('admin-home/', views.admin_home),
@@ -28,6 +29,7 @@ urlpatterns = [
     path('set-quality-threshold/', views.set_quality_threshold),
     path('admin-organizations/', views.admin_organizations),
     path('admin-inspections/', views.admin_inspections),
+    path('admin-inspection-detail/<int:result_id>/', views.admin_inspection_detail),
     path('admin-reports/', views.admin_reports),
     path('admin-delete-org/<int:org_id>/', views.admin_delete_org),
 

@@ -1,12 +1,12 @@
 {% extends 'ORGANI/org_base.html' %}
 {% load static %}
-{% block title %}SUBMIT IMAGE // NEXUS-QC Inspection Upload{% endblock %}
+{% block title %}SUBMIT IMAGE // NEXUS-QC ML Defect Detection{% endblock %}
 {% block content %}
 <div style="display:flex;flex-direction:column;gap:2.5rem;">
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
     <div>
-      <div class="badge-hud badge-cyan" style="margin-bottom:0.5rem;"><i class="fa-solid fa-upload"></i> IMAGE SUBMISSION TERMINAL</div>
-      <h1 style="font-family:var(--font-hud);font-size:2rem;font-weight:800;color:var(--text-bright);">SUBMIT PRODUCT IMAGE</h1>
+      <div class="badge-hud badge-cyan" style="margin-bottom:0.5rem;"><i class="fa-solid fa-robot"></i> AUTOMATED ML DEFECT SCANNER</div>
+      <h1 style="font-family:var(--font-hud);font-size:2rem;font-weight:800;color:var(--text-bright);">UPLOAD &amp; DETECT DEFECT</h1>
     </div>
     <a href="/inspection-history/" class="cyber-btn cyber-btn-outline"><i class="fa-solid fa-list-check"></i> View History</a>
   </div>
@@ -14,13 +14,13 @@
     <div class="cyber-card">
       <div class="card-header-hud">
         <div class="card-title-hud"><i class="fa-solid fa-camera"></i> IMAGE CAPTURE PROTOCOL</div>
-        <span class="badge-hud badge-pass"><span class="pulse-dot"></span> READY</span>
+        <span class="badge-hud badge-pass"><span class="pulse-dot"></span> ML ENGINE READY</span>
       </div>
       <form method="post" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:1.25rem;margin-top:0.75rem;" id="upload-form">
         {% csrf_token %}
         <div>
           <label style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);letter-spacing:0.08em;display:block;margin-bottom:0.3rem;">PRODUCT NAME <span style="color:var(--cyan-primary);">(OPTIONAL)</span></label>
-          <input type="text" name="product_name" placeholder="e.g. Engine Valve - Type A" class="cyber-input">
+          <input type="text" name="product_name" placeholder="e.g. Cast Iron Impeller - Type A" class="cyber-input">
         </div>
         <div>
           <label style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);letter-spacing:0.08em;display:block;margin-bottom:0.3rem;">BATCH ID <span style="color:var(--cyan-primary);">(OPTIONAL)</span></label>
@@ -31,33 +31,34 @@
           <div id="drop-zone" onclick="document.getElementById('image-input').click()" style="border:2px dashed var(--border-cyan);border-radius:var(--radius-md);padding:2.5rem;text-align:center;cursor:pointer;transition:all 0.3s;background:rgba(0,243,255,0.03);" onmouseover="this.style.borderColor='var(--cyan-primary)';this.style.background='rgba(0,243,255,0.07)';" onmouseout="this.style.borderColor='var(--border-cyan)';this.style.background='rgba(0,243,255,0.03)';">
             <div id="drop-icon" style="font-size:2.5rem;color:var(--cyan-primary);margin-bottom:0.75rem;"><i class="fa-solid fa-cloud-arrow-up"></i></div>
             <div style="font-family:var(--font-hud);font-size:0.85rem;color:var(--text-main);margin-bottom:0.35rem;">DROP FILE OR CLICK TO BROWSE</div>
-            <div id="file-name-label" style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);">PNG, JPG, WEBP &bull; MAX 10MB</div>
+            <div id="file-name-label" style="font-family:var(--font-data);font-size:0.78rem;color:var(--text-muted);">PNG, JPG, JPEG, WEBP &bull; INSTANT ML SCAN</div>
           </div>
           <input type="file" name="image" id="image-input" accept="image/*" required style="display:none;" onchange="previewImage(event)">
           <img id="image-preview" src="" alt="Preview" style="display:none;width:100%;margin-top:1rem;border-radius:var(--radius-sm);border:1px solid var(--border-cyan);max-height:220px;object-fit:cover;">
         </div>
         <button type="submit" class="cyber-btn cyber-btn-cyan" style="width:100%;justify-content:center;padding:0.85rem;" id="submit-btn">
-          <i class="fa-solid fa-paper-plane"></i> SUBMIT FOR INSPECTION
+          <i class="fa-solid fa-microchip"></i> UPLOAD &amp; DETECT DEFECT
         </button>
       </form>
     </div>
     <div style="display:flex;flex-direction:column;gap:1.5rem;">
       <div class="cyber-card">
         <div class="card-header-hud">
-          <div class="card-title-hud"><i class="fa-solid fa-circle-info"></i> INSPECTION PROTOCOL</div>
+          <div class="card-title-hud"><i class="fa-solid fa-brain"></i> ML INSPECTION PIPELINE</div>
+          <span class="card-tag">{{ model_version|default:"MobileNetV2" }}</span>
         </div>
         <div style="display:flex;flex-direction:column;gap:1rem;margin-top:0.75rem;">
           <div style="display:flex;gap:0.85rem;align-items:flex-start;">
             <div style="width:32px;height:32px;border-radius:50%;background:rgba(0,243,255,0.12);border:1px solid var(--cyan-primary);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-hud);font-size:0.75rem;color:var(--cyan-primary);">01</div>
-            <div><div style="font-weight:600;color:var(--text-bright);margin-bottom:0.2rem;">Upload Product Image</div><div style="font-size:0.88rem;color:var(--text-muted);">Submit a clear, well-lit image of your product or component.</div></div>
+            <div><div style="font-weight:600;color:var(--text-bright);margin-bottom:0.2rem;">Upload Product Image</div><div style="font-size:0.88rem;color:var(--text-muted);">Select a clear, well-lit image of your component from the production line.</div></div>
           </div>
           <div style="display:flex;gap:0.85rem;align-items:flex-start;">
             <div style="width:32px;height:32px;border-radius:50%;background:rgba(168,85,247,0.12);border:1px solid var(--purple-neon);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-hud);font-size:0.75rem;color:var(--purple-neon);">02</div>
-            <div><div style="font-weight:600;color:var(--text-bright);margin-bottom:0.2rem;">Expert Review Queue</div><div style="font-size:0.88rem;color:var(--text-muted);">Your submission enters the queue and awaits our quality inspector's review.</div></div>
+            <div><div style="font-weight:600;color:var(--text-bright);margin-bottom:0.2rem;">Automated ML Inference</div><div style="font-size:0.88rem;color:var(--text-muted);">Our trained MobileNetV2 vision model automatically scans the surface for defects.</div></div>
           </div>
           <div style="display:flex;gap:0.85rem;align-items:flex-start;">
             <div style="width:32px;height:32px;border-radius:50%;background:rgba(0,255,170,0.12);border:1px solid var(--status-pass);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-hud);font-size:0.75rem;color:var(--status-pass);">03</div>
-            <div><div style="font-weight:600;color:var(--text-bright);margin-bottom:0.2rem;">Receive Verdict</div><div style="font-size:0.88rem;color:var(--text-muted);">Result recorded as Defective or Non-Defective, logged with timestamp.</div></div>
+            <div><div style="font-weight:600;color:var(--text-bright);margin-bottom:0.2rem;">Instant Verdict &amp; Audit Log</div><div style="font-size:0.88rem;color:var(--text-muted);">View Defective or Non-Defective result and confidence score immediately; admins can audit all test details.</div></div>
           </div>
         </div>
       </div>
@@ -92,7 +93,7 @@ function previewImage(event) {
 }
 document.getElementById('upload-form').addEventListener('submit', function() {
   var btn = document.getElementById('submit-btn');
-  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> UPLOADING...';
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> ANALYZING WITH ML MODEL...';
   btn.disabled = true;
 });
 </script>
